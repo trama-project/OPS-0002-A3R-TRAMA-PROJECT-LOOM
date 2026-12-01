@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "edit": "ask",
+    "bash": {
+      "*": "ask",
+      "git status": "allow",
+      "git diff *": "allow",
+      "git log *": "allow",
+      "go version": "allow",
+      "go env *": "allow",
+      "go vet *": "allow",
+      "go test *": "allow",
+      "go build *": "allow",
+      "go run *": "allow",
+      "go mod init *": "allow",
+      "go mod tidy": "allow",
+      "gofmt *": "allow",
+      "git push *": "deny",
+      "git commit *": "deny",
+      "git reset *": "deny",
+      "git clean *": "deny"
+    }
+  }
+}
