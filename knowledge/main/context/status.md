@@ -5,7 +5,7 @@
 ## Hecho
 - **v1.0.0 publicada** (2026-11-30) y migración del propio repo de Trama al proyecto `D:\USER\ADOLFO\Projects\TRAMA-PROJECT` (loom en `loom/`, clon en `repos/`).
 - PLN0011 T1-T3: `name` por defecto desde el archivo, `README.md` ignorado en comandos/agentes, un bloque anidado en mapas de agente (`permission`), aviso de PATH en ambos instaladores y `getting-started.md` reescrito en inglés y español. **1.0.1 lista para publicar** (sin commit, tag ni push).
-- **M8 cerrado (PLN0012, 2026-12-01)**: servidores MCP del equipo. `internal/mcp` (canónico estricto, referencias `${NAME}`, traducción Claude `.mcp.json` con `cmd /c` en Windows y OpenCode V1/V2 con `{env:NAME}`), selección por repo, opt-out personal (`mcp :list/:disable/:enable`), confianza por hash en `state.json`, importación de `.mcp.json`/`opencode.json` con conversión de literales, `loom :push` con lista de cambios antes de comitear y sin `create mode`, chequeo de secretos MCP, `project :doctor` de variables/ejecutables y aviso de `repo :remove`. Docs `mcp.md` en/es. **1.1.0 lista para publicar** (sin commit, tag ni push); falta la validación manual con las 3 bases de Posgrados.
+- **M8 cerrado y aceptado (PLN0012, 2026-12-02, D-15)**: servidores MCP del equipo. `internal/mcp` (canónico estricto, referencias `${NAME}`, traducción Claude `.mcp.json` con `cmd /c` en Windows y OpenCode V1/V2 con `{env:NAME}`), selección por repo, opt-out personal (`mcp :list/:disable/:enable`), confianza por hash en `state.json`, importación de `.mcp.json`/`opencode.json` con conversión de literales, `loom :push` con lista de cambios antes de comitear y sin `create mode`, chequeo de secretos MCP, `project :doctor` de variables/ejecutables y aviso de `repo :remove`. Docs `mcp.md` en/es. Validación real en JL_LOOM: Postgres local respondió por el MCP en Claude CLI y OpenCode; V2 usa `disabled` y `oauth` snake_case. **1.1.0 lista para publicar** (sin commit, tag ni push); las 3 bases de Posgrados quedan para después por decisión de Adolfo.
 - Formulación cerrada (`DOC\docs\FORMULACION.md`) y SPEC 0.2.2 en `DOC\docs\SPEC.md`.
 - **M0 cerrado** (PLN0002): Go 1.27.4, `cmd/trama`, `internal/{version,i18n,failure,cli}`, CI (`build-test`, `cross-build`) verde en Ubuntu y Windows. Spikes: S1 10/10, S2/S3 6/6 (`DOC\docs\spikes\M0-RESULTADOS.md`).
 - ADR0001 (Go como lenguaje y binario único) y ADR0002 (materialización por driver) aceptados.
@@ -65,11 +65,11 @@
 - PLN0009 T6: SPEC 0.2.10 (§3.2, §6.6, §8.1/8.2, §10, códigos/avisos, §12, §15 M6 ✅) y cierre de M6.
 
 ## En curso
-- **M8 cerrado — 1.1.0 lista para publicar** (2026-12-01). Validación manual pendiente con las 3 bases de Posgrados.
+- **M8 cerrado y aceptado — 1.1.0 lista para publicar** (2026-12-02, D-15). Validado en JL_LOOM con Postgres local en Claude CLI y OpenCode.
 
 ## Pendiente
 - Publicar 1.1.0: commit, etiqueta `v1.1.0`, revisar el borrador y publicarlo (lo hace el usuario).
-- Validar M8 con las 3 bases de Posgrados en Claude Code y OpenCode (Windows), según la guía de PLN0012 §6.
+- Posgrados: las 3 bases quedan para después por decisión de Adolfo (D-15); no bloquean 1.1.
 - H-51: la app de Claude en modo Worktree usa `<repo>/.claude/worktrees/<nombre>` y no recibe materializaciones de Trama; pendiente.
 - Licencia del repo sin decidir.
 

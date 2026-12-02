@@ -152,7 +152,23 @@ Autor: OpenCode.
 
 Verificación final: `go vet ./...` host y `GOOS=windows` en verde; `go test ./... -count=1 -p 2` en verde (ops 128,1 s; cli 92,0 s; guard 45,7 s; gitx 10,3 s; materialize 9,1 s; mcp 1,0 s; migrate 1,2 s; format 1,2 s; store 1,1 s; grammar 0,8 s; canonical 0,9 s; config 1,0 s; driver 1,2 s; failure 0,9 s; i18n 0,9 s; linkfs 1,0 s; project 0,8 s; ui 0,9 s; urlnorm 0,9 s); `go build ./...` en verde; `gofmt -l .` vacío. Sin commit, tag ni push.
 
-### Ajuste: oauth de OpenCode
+## 2026-12-02 — PLN0012 cierre: validación real (D-15)
+
+Autor: OpenCode.
+
+| Archivo | Qué | Por qué |
+|---|---|---|
+| `internal/mcp/mcp.go`, `translate.go` | OpenCode acepta `enabled`/`disabled` (nunca ambos); V2 escribe `disabled`, V1 `enabled`; V2 traduce `oauth.clientId`/`clientSecret` a `client_id`/`client_secret` y mantiene `{env:NAME}` | Validación |
+| `internal/mcp/{mcp_test.go,golden_test.go}`, `testdata/opencode-v1.json`, `testdata/opencode-v2.json` | Golden y pruebas de V1/V2, enabled/disabled y claves oauth; `enabled` + `disabled` inválido | Validación |
+| `internal/i18n/en.go`, `es.go` | Recordatorio de doctor: reabrir el agente; en OpenCode 2.x detener el servicio o reiniciar | Validación |
+| `docs/en|es/{mcp,troubleshooting,security}.md`, `CHANGELOG.md` | Servicio/reinicio de OpenCode, el agente lee el entorno, `permission bash: ask`, usuario de BD de solo lectura y contraseñas alfanuméricas por `{env:}` | Validación |
+| `loom/documents/docs/FORMULACION-MCP.md` | H-19, H-20, H-21; D-15; ronda 5 | Validación |
+| `loom/documents/docs/SPEC.md` | 0.4.3, §17.2/§17.3, §17.10 y §15 con D-15 | Validación |
+| `loom/knowledge/main/context/plans/P-TRAMA-AGT-PLAN-PLN0012 - M8-PLAN-01-SERVIDORES-MCP.md`, `context/status.md` | Fila de validación y estado 1.1.0 | Validación |
+
+Verificación final: `go vet ./...` host y `GOOS=windows` en verde; `go test ./... -count=1 -p 2` en verde (ops 119,4 s; cli 85,5 s; guard 42,0 s; gitx 9,2 s; materialize 9,0 s; mcp 1,0 s; migrate 1,1 s; format 1,1 s; store 1,2 s; grammar 0,8 s; canonical 0,7 s; config 1,2 s; driver 1,2 s; failure 0,9 s; i18n 1,2 s; linkfs 0,9 s; project 0,8 s; ui 0,8 s; urlnorm 0,9 s); `go build ./...` en verde; `gofmt -l .` vacío. Sin commit, tag ni push.
+
+### Ajuste previo: oauth de OpenCode
 
 | Archivo | Qué |
 |---|---|

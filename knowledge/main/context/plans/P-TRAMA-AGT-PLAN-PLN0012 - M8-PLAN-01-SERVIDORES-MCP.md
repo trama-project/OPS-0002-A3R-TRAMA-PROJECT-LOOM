@@ -64,6 +64,7 @@ Las de la SPEC §17, sin repetirlas aquí. Ajustes según el spike (se completan
 | 2026-12-01 | T5b | `loom :push` captura la lista de cambios y la muestra antes de comitear/subir; `git commit -q` evita `create mode`; con `--json` sigue en `data.changes`. Prueba de orden y de salida. |
 | 2026-12-01 | T6 | SPEC 0.4.2 (§4.4, §6, §15 M8 ✅, §17.9 y §17.10), `CHANGELOG` `[1.1.0] - unreleased`, `status.md`, este registro y la guía de validación de Posgrados (§7). Verificación completa en verde. |
 | 2026-12-01 | Revisión | Overrides `claude:`/`opencode:` restringidos (`timeout`; `enabled`/`oauth`), `oauth` solo `false`/`{}`/objeto con `${NAME}` salvo `scope`, `TrustHash` con overrides normalizados y `HasLiteralSecret` revisando `oauth`. SPEC §17.2/§17.6 y `mcp.md` en/es actualizados; pruebas de override inválido, `oauth` literal/referencia, cambio de `timeout` y `loom :push`. |
+| 2026-12-02 | Validación | **D-15:** M8 aceptado con la validación real de JL_LOOM (Postgres local respondió por el MCP en Claude CLI y OpenCode). Las 3 bases de Posgrados quedan para después por decisión de Adolfo y no bloquean 1.1. Ajustes de validación: OpenCode V2 usa `disabled` y `oauth` en snake_case; el recordatorio de `project :doctor` y la documentación cubren el servicio/reinicio de OpenCode, que el agente también lee el entorno, `permission bash: ask`, usuario de BD de solo lectura y contraseñas alfanuméricas por `{env:}`. |
 
 ## 7. Guía de validación manual con las 3 bases de Posgrados (M-D12)
 

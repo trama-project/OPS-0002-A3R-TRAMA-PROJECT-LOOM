@@ -31,7 +31,7 @@
 | Secretos y seguridad | Decidida (D-03, D-08, D-09, D-10); H-14 por aprobar |
 | Plataforma y agentes | Datos verificados (H-01 a H-04) |
 | Riesgos | Cubiertos (R-01 por D-09/H-14, R-02 por D-10, R-03 por detección de versión) |
-| Criterio de éxito | Decidido (D-12) |
+| Criterio de éxito | Decidido (D-12, D-15) |
 
 ## Decisiones
 | ID | Decisión | Ronda |
@@ -50,6 +50,7 @@
 | D-13 | En Windows, el driver de Claude envuelve con `cmd /c` los comandos que resuelven a `.cmd`/`.bat` (`npx`, `pnpm`, `yarn`); la definición canónica queda igual para todos los sistemas. | 3 |
 | D-14 | Resultado del spike: OpenCode 2.4.3 lee el layout **V2** (`mcp.servers.<nombre>`) y lanza `npx` **sin** `cmd /c`; el driver de OpenCode nunca envuelve. Claude Code 2.1.268 también conectó sin `cmd /c`, pero D-13 se mantiene porque con `cmd /c` funciona igual y cubre versiones anteriores. | 4 (spike) |
 | D-08 | `project :doctor` comprueba **solo la presencia** de cada variable referenciada (definida/falta), sin leer, mostrar ni guardar valores, y avisa que en Windows hay que reabrir el agente si la variable se creó después. | 2 |
+| D-15 | **M8 se acepta** con la validación real de JL_LOOM: Postgres local respondió por el MCP en Claude CLI y en OpenCode. Las 3 bases de Posgrados quedan para después por decisión de Adolfo; no bloquean el cierre de 1.1. | 5 (validación) |
 
 ## Supuestos
 | ID | Supuesto | Confianza | Cómo verificar |
@@ -80,6 +81,9 @@
 
 - **H-17 (spike, seguridad):** un MCP local hereda **todo** el entorno del usuario: el servidor de prueba imprimió variables sensibles sin enmascarar (Claude) o solo parcialmente (OpenCode). Consecuencias: (1) cualquier MCP local de cualquier proyecto puede leer los secretos de los demás proyectos guardados como variables de usuario; (2) lo que el MCP devuelve llega al proveedor del modelo. Refuerza D-10: la pregunta de confianza debe decir que el comando podrá leer todas tus variables de entorno, y `docs/security.md` debe explicarlo. Trama no puede filtrar el entorno porque el proceso lo lanza el agente.
 - **H-18 (spike):** Claude Code 2.1.268 lanza `npx` sin `cmd /c` en Windows (H-12 describía versiones anteriores).
+- **H-19 (validación, seguridad):** el **propio agente** también lee las variables de usuario, no solo el MCP. En la validación real, cuando el MCP falló, OpenCode usó `psql` con la contraseña de la base tomada de su entorno. Consecuencia: `docs/security.md` y `troubleshooting.md` recomiendan `permission bash: ask` y usuarios de base de datos de solo lectura; la confianza del MCP no protege al agente de sí mismo.
+- **H-20 (validación, OpenCode):** V2 usa `disabled` (no `enabled`) y las claves de `oauth` en snake_case (`client_id`, `client_secret`); V1 mantiene `enabled` y `clientId`/`clientSecret`. Los overrides canónicos aceptan `enabled` o `disabled`, nunca ambos, y el driver traduce según la versión.
+- **H-21 (validación, OpenCode/Windows):** tras crear o cambiar una variable, no basta con reabrir el agente: OpenCode 2.x mantiene un servicio en segundo plano y en la validación no vio la variable hasta reiniciar el equipo; hay que detener el servicio o reiniciar. Además, no se ha descartado que los valores con `$`, `{`, `}` o `%` fallen en la sustitución `{env:}` de OpenCode; se recomiendan contraseñas alfanuméricas.
 
 ## Preguntas abiertas
 - ~~P-01~~ → D-01. ~~P-02~~ → D-02. ~~P-03~~ → D-03. ~~P-04~~ → D-04.
@@ -101,3 +105,4 @@
 | 2 | Formato, órdenes, conflicto, doctor | D-05 a D-08; H-08 a H-11 |
 | 3 | Importación, confianza, defaults, validación | D-09 a D-12, D-13 propuesta; H-12 a H-16 |
 | 4 | Aprobación y spike | D-13 aprobada; D-14; S-03 verificado (env); H-17, H-18 |
+| 5 | Validación real | D-15: M8 aceptado con JL_LOOM (Postgres local en Claude CLI y OpenCode); Posgrados después por decisión de Adolfo; H-19 a H-21 |

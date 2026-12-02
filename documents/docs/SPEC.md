@@ -1,6 +1,6 @@
 # Trama — Specification
 
-> Status: **approved draft 0.4.2** (2026-12-01; §17 MCP implemented as M8, pending the manual Posgrados validation). Supersedes draft 0.1 (kept as `SPEC-0.1.md`).
+> Status: **approved draft 0.4.3** (2026-12-02; M8 accepted by D-15 with the JL_LOOM validation; Posgrados deferred). Supersedes draft 0.1 (kept as `SPEC-0.1.md`).
 > 0.2.1: M0 results applied (spikes S1-S3, ADR0001, ADR0002).
 > 0.2.2: M1-A decisions applied (error codes, value rules, URL form, Windows names, language origin).
 > 0.2.3: M1-B closed (git runner, repository protection, `project :new/:join`, `repo :add/:fetch/:remove/:list`, M1-B error and warning codes).
@@ -16,6 +16,7 @@
 > 0.4.0: MCP servers designed (§17) from `FORMULACION-MCP.md` (decisions M-D01…M-D13); implementation is milestone M8 (version 1.1), after the spike in §17.10.
 > 0.4.1: M8 spike applied (M-D14, M-H17): OpenCode uses the V2 `mcp.servers` layout without a `cmd /c` wrapper; the trust prompt warns that a local server inherits the whole user environment.
 > 0.4.2: M8 implemented. Canonical MCP files, Claude and OpenCode translation, per-repo selection, personal opt-out, trust by hash, import with reference conversion, push secret check, doctor findings and `mcp :list/:disable/:enable`; `loom :push` shows the change list before committing. Adds `W_MCP_EXE_MISSING` and `W_MCP_REPO_REFERENCED`; an unknown OpenCode version uses V2.
+> 0.4.3: M8 accepted by D-15 with the JL_LOOM validation (local Postgres in Claude CLI and OpenCode); the three Posgrados databases are deferred by Adolfo. OpenCode V2 writes `disabled` and snake_case oauth keys; the Windows doctor reminder includes the OpenCode service/restart and the security docs cover the agent reading the environment and special characters.
 > Every rule here traces to a decision in `FORMULACION.md` (IDs such as D-24 are given in brackets).
 > Technical spikes of M0 are recorded in `DOC/docs/spikes/M0-RESULTADOS.md`.
 
@@ -601,7 +602,7 @@ The operation is **discover → plan → apply**. Discovery and planning never w
 | **M5 — Skills** ✅ (2026-11-30) | `skill :add/:list/:remove` with `--path`/`--ref`; canonical commands and subagents translated per driver with overrides; skill security warnings. |
 | **M6 — Import** ✅ (2026-11-30) | `knowledge :import --from repo|path`, `--as documents|tools`, `--clean ask|yes|no`, `--dry-run`; skills to the pool, safe copy with secret/size/link filters, scoped cleanup, v0.0.0 migration guide. |
 | **M7 - Release 1.0** ✅ (2026-12-01) | `--json`, help per subject/action, installers with SHA-256, draft release workflow and installer CI, user docs (en/es), LICENSE (MIT), CHANGELOG and community files. |
-| **M8 - MCP servers (1.1)** ✅ (2026-12-01) | Canonical `knowledge/main/mcp/<name>.json`, strict validation with references only, translation to Claude `.mcp.json` and OpenCode `opencode.json` (V1/V2), per-repo selection and personal opt-out, trust for local servers by hash, import of `.mcp.json`/`opencode.json` with secret conversion, `loom :push` secret check, `project :doctor` variable and executable checks, `mcp :list/:disable/:enable`, and English/Spanish `mcp.md`. |
+| **M8 - MCP servers (1.1)** ✅ accepted (2026-12-02, D-15) | Canonical `knowledge/main/mcp/<name>.json`, strict validation with references only, translation to Claude `.mcp.json` and OpenCode `opencode.json` (V1/V2), per-repo selection and personal opt-out, trust for local servers by hash, import of `.mcp.json`/`opencode.json` with secret conversion, `loom :push` secret check, `project :doctor` variable and executable checks, `mcp :list/:disable/:enable`, and English/Spanish `mcp.md`. Accepted with the JL_LOOM real validation (local Postgres in Claude CLI and OpenCode); the three Posgrados databases are deferred by Adolfo's decision. |
 
 > **M1 closed (2026-11-29).** M1-A delivered the grammar, formats, store, migration engine, project location, configuration and i18n. M1-B delivered the git runner, repository protection (pointer, scoped commit, push lock, integrity check) and `project :new`/`:join` plus `repo :add`/`:fetch`/`:remove`/`:list`, with the M1-B error and warning codes. Everything Trama writes in a code repository goes through `internal/guard`; no command touches user files or other branches. Integration tests use local bare remotes through an injected policy and run on Ubuntu and Windows in CI; no test uses the network.
 >
@@ -660,7 +661,7 @@ One file per server: `knowledge/main/mcp/<name>.json`, `<name>` a safe segment.
 
 - `type`: `local` (requires `command`, optional `args`, `env`) or `remote` (requires `url`, optional `headers`).
 - `repos`: names from `loom.json`, or `["*"]` (default). A name that is not in the manifest is `W_MCP_UNKNOWN_REPO`; `repo :remove` warns when a definition names the removed repo.
-- `claude` / `opencode`: per-agent overrides. They are restricted, never free-form: `claude` accepts only `timeout`; `opencode` accepts only `timeout`, `enabled` and `oauth`. `oauth` is `false`, `{}` or an object whose string values are all `${NAME}` references, except `scope`, which may be literal. Any other key or value — including `command`, `args`, `env`, `environment`, `url`, `headers` and `type` — makes the definition invalid (`W_MCP_INVALID`), so an override can never change the command that is trusted, its arguments, its environment or its URL.
+- `claude` / `opencode`: per-agent overrides. They are restricted, never free-form: `claude` accepts only `timeout`; `opencode` accepts only `timeout`, `enabled`/`disabled` and `oauth` (`enabled` and `disabled` are booleans and cannot be used together). `oauth` is `false`, `{}` or an object whose string values are all `${NAME}` references, except `scope`, which may be literal. Any other key or value — including `command`, `args`, `env`, `environment`, `url`, `headers` and `type` — makes the definition invalid (`W_MCP_INVALID`), so an override can never change the command that is trusted, its arguments, its environment or its URL.
 - References: only `${NAME}` with `NAME` matching `[A-Z_][A-Z0-9_]*`. Default values (`${NAME:-x}`) are invalid.
 - **Only references in `env` and `headers`** [M-D09, M-H14]: a literal value there makes the definition invalid. Credentials inside a `url` must also be references.
 - An invalid definition is skipped with `W_MCP_INVALID` (`{name}`, `{reason}`); it never fails the command.
@@ -675,6 +676,8 @@ One file per server: `knowledge/main/mcp/<name>.json`, `<name>` a safe segment.
 | Remote | `type: "http"`, `url`, `headers` | `type: "remote"`, `url`, `headers` |
 | Reference syntax | `${NAME}` (unchanged) | `{env:NAME}` |
 | Schema version | — | V2 nests servers in `mcp.servers.<name>`; V1 used `mcp.<name>`. The driver writes V2 for OpenCode 2.x and for an unknown version, and V1 only for a detected 1.x (spike: 2.4.3 reads V2). |
+| Enable/disable | — | V2 writes `disabled` (`enabled: false` → `disabled: true`); V1 writes `enabled` (`disabled: true` → `enabled: false`). |
+| OAuth keys | — | V2 writes `client_id`/`client_secret`; V1 keeps `clientId`/`clientSecret`. The remaining oauth keys and `scope` are unchanged, and values stay `{env:NAME}` in both layouts. |
 
 On Windows, the Claude driver wraps a local command that resolves to a `.cmd` or `.bat` file (`npx`, `pnpm`, `yarn`) as `command: "cmd"`, `args: ["/c", <command>, ...args]` [M-D13, M-H12]. The OpenCode driver never wraps: OpenCode 2.4.3 launches `npx` directly (spike, M-D14). Claude Code 2.1.268 also works without the wrapper; it is kept because it works on every version. The canonical file never contains OS-specific wrappers.
 
@@ -719,5 +722,5 @@ The first time a `local` server would be materialized on a member's machine, Tra
 
 ### 17.10 Spike and success criterion [M-D12, M-S03]
 
-Done 2026-12-01 (`documents/docs/spikes/M8-MCP.md`, results in `FORMULACION-MCP.md`). The spike verified: user environment variables expanded by the Claude Code CLI, the Claude desktop app (Code tab, Worktree off) and OpenCode; Claude's `cmd /c` requirement for `npx`; whether OpenCode needs it; and which OpenCode `mcp` layout (V1 or V2) the installed version reads. M8 is implemented in 1.1 and its automated tests are green; M8 is accepted when Adolfo's three Posgrados databases work from that project's loom in Claude Code and OpenCode on Windows (manual validation pending).
+Done 2026-12-01 (`documents/docs/spikes/M8-MCP.md`, results in `FORMULACION-MCP.md`). The spike verified: user environment variables expanded by the Claude Code CLI, the Claude desktop app (Code tab, Worktree off) and OpenCode; Claude's `cmd /c` requirement for `npx`; whether OpenCode needs it; and which OpenCode `mcp` layout (V1 or V2) the installed version reads. M8 is implemented in 1.1 and its automated tests are green; it is **accepted by D-15** with the real JL_LOOM validation (local Postgres answered through the MCP in Claude CLI and OpenCode). The three Posgrados databases are deferred by Adolfo's decision and do not block 1.1.
 
