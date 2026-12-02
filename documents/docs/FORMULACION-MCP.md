@@ -47,7 +47,8 @@
 | D-10 | Confianza en MCP locales: la primera vez que un MCP `local` aparece en la máquina de un miembro, Trama muestra comando y argumentos y pide confirmación; la aprobación se guarda en `.trama/state.json` por hash del comando+args y se vuelve a pedir si cambian. Sin terminal o con `--json`, no se materializa y se avisa. Los `remote` no piden confianza. | 3 |
 | D-11 | Sin valores por defecto: solo `${VAR}`; `${VAR:-x}` es inválido (`W_MCP_INVALID`). | 3 |
 | D-12 | Validación: spike en el equipo de Adolfo primero (S-03 y `cmd /c`/`npx` en OpenCode); criterio de éxito: las 3 bases de Posgrados funcionan desde el loom de su proyecto en Claude Code y en OpenCode, en Windows. | 3 |
-| D-13 (propuesta, por aprobar) | En Windows, el driver de Claude envuelve con `cmd /c` los comandos que resuelven a `.cmd`/`.bat` (`npx`, `pnpm`, `yarn`); la definición canónica queda igual para todos los sistemas. | 3 |
+| D-13 | En Windows, el driver de Claude envuelve con `cmd /c` los comandos que resuelven a `.cmd`/`.bat` (`npx`, `pnpm`, `yarn`); la definición canónica queda igual para todos los sistemas. | 3 |
+| D-14 | Resultado del spike: OpenCode 2.4.3 lee el layout **V2** (`mcp.servers.<nombre>`) y lanza `npx` **sin** `cmd /c`; el driver de OpenCode nunca envuelve. Claude Code 2.1.268 también conectó sin `cmd /c`, pero D-13 se mantiene porque con `cmd /c` funciona igual y cubre versiones anteriores. | 4 (spike) |
 | D-08 | `project :doctor` comprueba **solo la presencia** de cada variable referenciada (definida/falta), sin leer, mostrar ni guardar valores, y avisa que en Windows hay que reabrir el agente si la variable se creó después. | 2 |
 
 ## Supuestos
@@ -55,7 +56,7 @@
 |---|---|---|---|
 | S-01 | Adolfo usa MCP de bases de datos por proyecto (p. ej. Postgres de Posgrados y JL Multiservi) cuya cadena de conexión es un secreto. | Media | Preguntarle (ronda 1). |
 | ~~S-02~~ | ~~Basta con referencias a variables de entorno.~~ Confirmado por D-03. | — | — |
-| S-03 | Las variables de entorno de usuario de Windows llegan a Claude desktop, Claude Code CLI y OpenCode y se expanden en todos los campos. | Baja | Spike en M8 (H-01 reporta fallos de expansión en desktop y en headers http). |
+| ~~S-03~~ | Verificado en el spike (2026-12-01) para `env` de servidores locales: Claude Code CLI 2.1.268, app de escritorio (Code) y OpenCode 2.4.3 expanden una variable de usuario. **No verificado** para `headers` de servidores remotos. | — | Spike M8. |
 
 ## Hallazgos
 - **H-01 (verificado, Claude Code):** los MCP de proyecto van en `.mcp.json` en la raíz del repo, pensado para versionarse; Claude pide aprobación a cada usuario la primera vez. Expande `${VAR}` y `${VAR:-default}` en `command`, `args`, `env`, `url` y `headers`; una variable sin definir es un aviso, no un error. Hay reportes de que la app de escritorio y algunas extensiones no expanden variables en ciertos casos (headers http, desktop en Mac).
@@ -77,11 +78,15 @@
 - **H-15 (configuración real de Adolfo):** sus MCP actuales viven en la configuración de la app de escritorio (chat), que Trama no gestiona (D-01 cubre agentes en repos: Claude Code y OpenCode). OfficeMCP es personal y se queda fuera del loom.
 - **H-16 (de D-10):** `project :doctor` también comprueba que el ejecutable (`npx`, `uvx`) esté en el PATH, solo presencia.
 
+- **H-17 (spike, seguridad):** un MCP local hereda **todo** el entorno del usuario: el servidor de prueba imprimió variables sensibles sin enmascarar (Claude) o solo parcialmente (OpenCode). Consecuencias: (1) cualquier MCP local de cualquier proyecto puede leer los secretos de los demás proyectos guardados como variables de usuario; (2) lo que el MCP devuelve llega al proveedor del modelo. Refuerza D-10: la pregunta de confianza debe decir que el comando podrá leer todas tus variables de entorno, y `docs/security.md` debe explicarlo. Trama no puede filtrar el entorno porque el proceso lo lanza el agente.
+- **H-18 (spike):** Claude Code 2.1.268 lanza `npx` sin `cmd /c` en Windows (H-12 describía versiones anteriores).
+
 ## Preguntas abiertas
 - ~~P-01~~ → D-01. ~~P-02~~ → D-02. ~~P-03~~ → D-03. ~~P-04~~ → D-04.
 - ~~P-05~~ → D-05. ~~P-06~~ → D-06. ~~P-07~~ → D-07. ~~P-08~~ → D-08.
 - ~~P-09~~ → D-11. ~~P-10~~ → D-13 (por aprobar). ~~P-11~~ → D-09. ~~P-12~~ → D-10. ~~P-13~~ → D-12.
-- P-14 Aprobar D-13, H-13 (nombres de variables) y H-14 (solo referencias también a mano).
+- ~~P-14~~ aprobado (2026-12-01): D-13, H-13 y H-14.
+- P-15 Expansión de `${VAR}` en `headers` de servidores remotos en la app de escritorio (H-01): se verifica en la validación final de M8.
 
 ## Riesgos
 - R-01 Un secreto termina en el loom (escrito a mano en la definición). Mitigación candidata: `loom :push` rechaza valores que parezcan secretos en definiciones MCP.
@@ -95,3 +100,4 @@
 | 1 | Propósito, tipos, secretos, selección | D-01 a D-04; H-06, H-07; S-03 |
 | 2 | Formato, órdenes, conflicto, doctor | D-05 a D-08; H-08 a H-11 |
 | 3 | Importación, confianza, defaults, validación | D-09 a D-12, D-13 propuesta; H-12 a H-16 |
+| 4 | Aprobación y spike | D-13 aprobada; D-14; S-03 verificado (env); H-17, H-18 |

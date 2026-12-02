@@ -130,16 +130,17 @@ Remove-Item -LiteralPath "D:\USER\ADOLFO\Projects\SPIKE-MCP" -Recurse -Force
 
 ## 8. Resultados (copia esta tabla, rellénala y pégamela)
 
-| Dato | Resultado |
-|---|---|
-| node / npx | |
-| claude (CLI) | |
-| opencode | |
-| A. CLI con `cmd /c`: estado en `/mcp` | |
-| A. Valor de SPIKE_VALUE | |
-| B. CLI sin `cmd /c`: estado y aviso | |
-| C. App de escritorio (Code): valor de SPIKE_VALUE | |
-| D. OpenCode: formato que reconoció (V2 / V1) | |
-| D. OpenCode: ¿necesitó `cmd /c`? | |
-| D. OpenCode: valor de SPIKE_VALUE | |
-| Observaciones | |
+| Dato                                              | Resultado                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| node                                              | v24.19.0                                                                                                                                                                                                                                                                                                           |
+| npx                                               | 11.17.0                                                                                                                                                                                                                                                                                                            |
+| claude (CLI)                                      | 2.1.268 (Claude Code)                                                                                                                                                                                                                                                                                              |
+| opencode                                          | opencode v2.4.3                                                                                                                                                                                                                                                                                                    |
+| A. CLI con `cmd /c`: estado en `/mcp`             | Conectado (Claude pudo invocar el servidor `spike`)                                                                                                                                                                                                                                                                |
+| A. Valor de SPIKE_VALUE                           | hola-spike-123                                                                                                                                                                                                                                                                                                     |
+| B. CLI sin `cmd /c`: estado y aviso               | Conectado (`✔ connected` en listado MCP de Claude)                                                                                                                                                                                                                                                                 |
+| C. App de escritorio (Code): valor de SPIKE_VALUE | hola-spike-123                                                                                                                                                                                                                                                                                                     |
+| D. OpenCode: formato que reconoció (V2 / V1)      | V2 (configuración MCP reconocida y servidor `spike` conectado)                                                                                                                                                                                                                                                     |
+| D. OpenCode: ¿necesitó `cmd /c`?                  | No; aparece configurado y conectado ejecutando `npx -y @modelcontextprotocol/server-everything` directamente                                                                                                                                                                                                       |
+| D. OpenCode: valor de SPIKE_VALUE                 | hola-spike-123                                                                                                                                                                                                                                                                                                     |
+| Observaciones                                     | La expansión de `${TRAMA_SPIKE_VALUE}` funcionó correctamente. Claude y OpenCode recuperaron el mismo valor. Tanto Claude como OpenCode evidenciaron que el servidor expone variables de entorno sensibles.Claude mostró credenciales sin redacción y OpenCode indicó que solo algunas variables son enmascaradas. |

@@ -1,6 +1,6 @@
 # Trama — Specification
 
-> Status: **approved draft 0.4.0** (2026-12-01; §17 MCP approved for M8, not implemented yet). Supersedes draft 0.1 (kept as `SPEC-0.1.md`).
+> Status: **approved draft 0.4.2** (2026-12-01; §17 MCP implemented as M8, pending the manual Posgrados validation). Supersedes draft 0.1 (kept as `SPEC-0.1.md`).
 > 0.2.1: M0 results applied (spikes S1-S3, ADR0001, ADR0002).
 > 0.2.2: M1-A decisions applied (error codes, value rules, URL form, Windows names, language origin).
 > 0.2.3: M1-B closed (git runner, repository protection, `project :new/:join`, `repo :add/:fetch/:remove/:list`, M1-B error and warning codes).
@@ -14,6 +14,8 @@
 > 0.3.0: M7 closed. Global `--json` with a stable schema, help per subject and action in English and Spanish, installers with SHA-256 verification, draft release workflow and installer CI, full user documentation, MIT license and community files. Grammar and `format: 1` are fixed as the 1.0 compatibility baseline.
 > 0.3.1: fixes from the first real migration. Canonical `name` defaults to the file name, `README.md` in `commands/`/`agents/` is ignored, agent maps accept one nested block (`permission`), installers warn about an earlier `trama` in `PATH`, and the getting-started guide is rewritten.
 > 0.4.0: MCP servers designed (§17) from `FORMULACION-MCP.md` (decisions M-D01…M-D13); implementation is milestone M8 (version 1.1), after the spike in §17.10.
+> 0.4.1: M8 spike applied (M-D14, M-H17): OpenCode uses the V2 `mcp.servers` layout without a `cmd /c` wrapper; the trust prompt warns that a local server inherits the whole user environment.
+> 0.4.2: M8 implemented. Canonical MCP files, Claude and OpenCode translation, per-repo selection, personal opt-out, trust by hash, import with reference conversion, push secret check, doctor findings and `mcp :list/:disable/:enable`; `loom :push` shows the change list before committing. Adds `W_MCP_EXE_MISSING` and `W_MCP_REPO_REFERENCED`; an unknown OpenCode version uses V2.
 > Every rule here traces to a decision in `FORMULACION.md` (IDs such as D-24 are given in brackets).
 > Technical spikes of M0 are recorded in `DOC/docs/spikes/M0-RESULTADOS.md`.
 
@@ -95,6 +97,7 @@ cuentera-loom/
       context/imported/<source>/   imported files that could not map directly
       commands/                    common commands (canonical format, §7.5)
       agents/                      common subagents (canonical format, §7.5)
+      mcp/                         MCP server definitions (canonical JSON, §17)
       templates/
       adapters/
         claude/                    Claude-specific: CLAUDE.md, role, overrides
@@ -183,11 +186,16 @@ Nothing else [D-19].
   "materialized": [
     { "target": "repos/cuentera-api/CLAUDE.md", "kind": "file", "strategy": "reference", "agent": "claude", "hash": "sha256:…" }
   ],
-  "excludeBlocks": [ { "repo": "cuentera-api", "lines": ["/CLAUDE.md", "/.claude/"] } ]
+  "excludeBlocks": [ { "repo": "cuentera-api", "lines": ["/CLAUDE.md", "/.claude/"] } ],
+  "mcpTrust": { "posgrados-railway": "sha256:…" },
+  "mcpDisabled": ["jira"]
 }
 ```
 
 `materialized` is the source of truth for undoing anything Trama created.
+`mcpTrust` stores the personal approval hash of each local MCP server (type +
+command + args) and `mcpDisabled` the personal opt-out; both are optional and
+never go to the loom.
 
 ### 4.5 URL normalization
 
@@ -332,7 +340,7 @@ Neither `project :new` nor `project :join` creates a project whose destination i
 | Command | Behavior | Modifiers (default) |
 |---|---|---|
 | `loom :pull` | Refuses with `E_LOOM_DIRTY` if the loom has uncommitted changes. Fetches, reads `loom.json` and `knowledge/main/knowledge.json` from the remote with `git show` and refuses a newer format (`E_FORMAT_NEWER`) before touching anything. `git merge --ff-only`; a non-fast-forward is `E_LOOM_DIVERGED`. Re-materializes the active agents. Reports new manifest repos without cloning them (`W_NEW_REPOS`) [H-25] and undoes the materializations of repos removed upstream (`W_REPO_REMOVED_UPSTREAM`), never deleting a clone. Already up to date → message, exit 0. | — |
-| `loom :push` | Shows changed files, refuses files that look like secrets (`E_LOOM_SECRET_SUSPECT`), commits with the template message (or `--message`), fetches and stops with `E_LOOM_BEHIND` if the remote is ahead (asks for `:pull`), then pushes `HEAD:refs/heads/<branch>` explicitly without `--force` (with `-u` when there is no upstream). No changes and no pending commits → "up to date", exit 0. | `--message "<msg>"` (template) [D-34] |
+| `loom :push` | Shows changed files before committing and pushing, refuses files that look like secrets or MCP definitions with literals (`E_LOOM_SECRET_SUSPECT`), commits quietly with the template message (or `--message`), fetches and stops with `E_LOOM_BEHIND` if the remote is ahead (asks for `:pull`), then pushes `HEAD:refs/heads/<branch>` explicitly without `--force` (with `-u` when there is no upstream). No changes and no pending commits → "up to date", exit 0. | `--message "<msg>"` (template) [D-34] |
 
 v1 commit template:
 ```
@@ -593,6 +601,7 @@ The operation is **discover → plan → apply**. Discovery and planning never w
 | **M5 — Skills** ✅ (2026-11-30) | `skill :add/:list/:remove` with `--path`/`--ref`; canonical commands and subagents translated per driver with overrides; skill security warnings. |
 | **M6 — Import** ✅ (2026-11-30) | `knowledge :import --from repo|path`, `--as documents|tools`, `--clean ask|yes|no`, `--dry-run`; skills to the pool, safe copy with secret/size/link filters, scoped cleanup, v0.0.0 migration guide. |
 | **M7 - Release 1.0** ✅ (2026-12-01) | `--json`, help per subject/action, installers with SHA-256, draft release workflow and installer CI, user docs (en/es), LICENSE (MIT), CHANGELOG and community files. |
+| **M8 - MCP servers (1.1)** ✅ (2026-12-01) | Canonical `knowledge/main/mcp/<name>.json`, strict validation with references only, translation to Claude `.mcp.json` and OpenCode `opencode.json` (V1/V2), per-repo selection and personal opt-out, trust for local servers by hash, import of `.mcp.json`/`opencode.json` with secret conversion, `loom :push` secret check, `project :doctor` variable and executable checks, `mcp :list/:disable/:enable`, and English/Spanish `mcp.md`. |
 
 > **M1 closed (2026-11-29).** M1-A delivered the grammar, formats, store, migration engine, project location, configuration and i18n. M1-B delivered the git runner, repository protection (pointer, scoped commit, push lock, integrity check) and `project :new`/`:join` plus `repo :add`/`:fetch`/`:remove`/`:list`, with the M1-B error and warning codes. Everything Trama writes in a code repository goes through `internal/guard`; no command touches user files or other branches. Integration tests use local bare remotes through an injected policy and run on Ubuntu and Windows in CI; no test uses the network.
 >
@@ -617,7 +626,7 @@ The operation is **discover → plan → apply**. Discovery and planning never w
 | P-31 | ~~Junction behavior with the Claude Code desktop app~~ **resolved 2026-11-30**: the app discovers and invokes a skill through a junction when the session does not use Worktree; `link` is now the default for Claude Code skills (ADR0002 amendment). |
 | H-51 | Claude desktop Worktree mode creates a git worktree at `<repo>/.claude/worktrees/<name>` with only tracked files, so no Trama materialization (link, copy, `CLAUDE.md`, `opencode.json`) reaches that session. Pending; a possible route is `.worktreeinclude`, not investigated. |
 | - | ~~License of the repository~~ **resolved 2026-12-01**: MIT, copyright 2026 Adolfo Arenas (`LICENSE`). |
-| M-S03 | Expansion of user environment variables by the Claude desktop app (Code tab), the Claude Code CLI and OpenCode, and whether OpenCode needs `cmd /c` for `npx` on Windows. To be verified by the M8 spike (§17.10). |
+| M-S03 | ~~Expansion of user environment variables and `cmd /c` for OpenCode~~ **verified 2026-12-01** for local servers (`env`): Claude Code CLI 2.1.268, the desktop app (Code tab) and OpenCode 2.4.3 expand them; OpenCode needs no wrapper. Remote `headers` expansion is checked in the M8 acceptance (M-P15). |
 
 ---
 
@@ -651,7 +660,7 @@ One file per server: `knowledge/main/mcp/<name>.json`, `<name>` a safe segment.
 
 - `type`: `local` (requires `command`, optional `args`, `env`) or `remote` (requires `url`, optional `headers`).
 - `repos`: names from `loom.json`, or `["*"]` (default). A name that is not in the manifest is `W_MCP_UNKNOWN_REPO`; `repo :remove` warns when a definition names the removed repo.
-- `claude` / `opencode`: per-agent keys copied into that agent's entry (one nested level, as in §7.5).
+- `claude` / `opencode`: per-agent overrides. They are restricted, never free-form: `claude` accepts only `timeout`; `opencode` accepts only `timeout`, `enabled` and `oauth`. `oauth` is `false`, `{}` or an object whose string values are all `${NAME}` references, except `scope`, which may be literal. Any other key or value — including `command`, `args`, `env`, `environment`, `url`, `headers` and `type` — makes the definition invalid (`W_MCP_INVALID`), so an override can never change the command that is trusted, its arguments, its environment or its URL.
 - References: only `${NAME}` with `NAME` matching `[A-Z_][A-Z0-9_]*`. Default values (`${NAME:-x}`) are invalid.
 - **Only references in `env` and `headers`** [M-D09, M-H14]: a literal value there makes the definition invalid. Credentials inside a `url` must also be references.
 - An invalid definition is skipped with `W_MCP_INVALID` (`{name}`, `{reason}`); it never fails the command.
@@ -665,9 +674,9 @@ One file per server: `knowledge/main/mcp/<name>.json`, `<name>` a safe segment.
 | Local | `command` (string) + `args` | `type: "local"`, `command` as an array (`[command, ...args]`), `environment` |
 | Remote | `type: "http"`, `url`, `headers` | `type: "remote"`, `url`, `headers` |
 | Reference syntax | `${NAME}` (unchanged) | `{env:NAME}` |
-| Schema version | — | V2 nests servers in `mcp.servers.<name>`; V1 used `mcp.<name>`. The driver picks the layout from the detected OpenCode version and falls back to V2 when it is unknown. |
+| Schema version | — | V2 nests servers in `mcp.servers.<name>`; V1 used `mcp.<name>`. The driver writes V2 for OpenCode 2.x and for an unknown version, and V1 only for a detected 1.x (spike: 2.4.3 reads V2). |
 
-On Windows, the Claude driver wraps a local command that resolves to a `.cmd` or `.bat` file (`npx`, `pnpm`, `yarn`) as `command: "cmd"`, `args: ["/c", <command>, ...args]` [M-D13, M-H12]. Whether OpenCode needs the same is decided by the spike (§17.10). The canonical file never contains OS-specific wrappers.
+On Windows, the Claude driver wraps a local command that resolves to a `.cmd` or `.bat` file (`npx`, `pnpm`, `yarn`) as `command: "cmd"`, `args: ["/c", <command>, ...args]` [M-D13, M-H12]. The OpenCode driver never wraps: OpenCode 2.4.3 launches `npx` directly (spike, M-D14). Claude Code 2.1.268 also works without the wrapper; it is kept because it works on every version. The canonical file never contains OS-specific wrappers.
 
 Generated files follow §7.6 and §8: recorded in state with a hash, excluded from git, never overwriting a tracked or foreign file, local edits kept with `W_LOCAL_EDIT`.
 
@@ -684,17 +693,17 @@ If a repo **tracks** `.mcp.json` (or has its own `opencode.json`), Trama does no
 
 ### 17.6 Trust for local servers [M-D10]
 
-The first time a `local` server would be materialized on a member's machine, Trama prints its command, arguments and referenced variable names and asks `Trust MCP server <name>? [y/N]` (default no). The answer is stored in `.trama/state.json` as a hash of `type + command + args`; a changed command or argument asks again. Without a terminal or with `--json`, an untrusted server is not materialized and `W_MCP_UNTRUSTED` lists it. `mcp :enable` of an untrusted server asks the same question. Remote servers do not ask (they run nothing locally). Trama itself never runs an MCP command.
+The first time a `local` server would be materialized on a member's machine, Trama prints its command, arguments and referenced variable names, states that the command will be able to read **every** environment variable of the member and that its output reaches the model provider [M-H17], and asks `Trust MCP server <name>? [y/N]` (default no). The answer is stored in `.trama/state.json` as a hash of `type + command + args` **and the normalized `claude`/`opencode` overrides**; a changed command, argument or override asks again. Without a terminal or with `--json`, an untrusted server is not materialized and `W_MCP_UNTRUSTED` lists it. `mcp :enable` of an untrusted server asks the same question. Remote servers do not ask (they run nothing locally). Trama itself never runs an MCP command.
 
 ### 17.7 Secrets [M-D03, M-D09]
 
 - The loom stores references only. `loom :push` refuses to commit an MCP definition with a literal value in `env` or `headers`, or with credentials in a URL (`E_LOOM_SECRET_SUSPECT`, extended to MCP definitions).
-- `knowledge :import` of a `.mcp.json` or an `opencode.json` with MCP servers writes one canonical file per server into `knowledge/main/mcp/`, converting **every** literal value of `env` and `headers` (and URL credentials) into a reference named `<SERVER>_<KEY>` (upper case, non-alphanumerics as `_`, e.g. `posgrados-railway` + `MYSQL_HOST` → `${POSGRADOS_RAILWAY_MYSQL_HOST}`) [M-H13]. Existing `${NAME}` references are kept; `{env:NAME}` is converted to `${NAME}`. The import prints every variable it created, never the values, and the values never reach the loom or any Trama file.
+- `knowledge :import` of a `.mcp.json` or an `opencode.json` with MCP servers writes one canonical file per server into `knowledge/main/mcp/`, converting **every** literal value of `env` and `headers` (and URL credentials) into a reference named `<SERVER>_<KEY>` (upper case, non-alphanumerics as `_`, e.g. `posgrados-railway` + `MYSQL_HOST` → `${POSGRADOS_RAILWAY_MYSQL_HOST}`) [M-H13]. Existing `${NAME}` references are kept; `{env:NAME}` is converted to `${NAME}`. The import prints every variable it created, never the values, and the values never reach the loom or any Trama file. The raw `.mcp.json` is not copied, and the `mcp` section is removed from an imported `opencode.json`.
 - Each member defines the variables in their own environment.
 
 ### 17.8 Doctor [M-D08, M-H16]
 
-`project :doctor` reports, per materialized server: each referenced variable as `defined` or `missing` (presence only; the value is never read into output, logs or files), and for `local` servers whether the executable is found in `PATH`. On Windows it reminds that agents opened before a variable was created must be reopened. Findings never fail the command.
+`project :doctor` reports, per materialized server: each referenced variable as `defined` or `missing` (presence only; the value is never read into output, logs or files), and for `local` servers whether the executable is found in `PATH` (`W_MCP_VAR_MISSING` and `W_MCP_EXE_MISSING`). On Windows, when an MCP finding exists, it reminds that agents opened before a variable was created must be reopened. Findings never fail the command.
 
 ### 17.9 Codes
 
@@ -704,9 +713,11 @@ The first time a `local` server would be materialized on a member's machine, Tra
 | `W_MCP_UNTRUSTED` | warning | a local server was not materialized because it is not trusted on this machine (`{names}`) |
 | `W_MCP_UNKNOWN_REPO` | warning | `repos` names a repo that is not in the manifest (`{name}`, `{repo}`) |
 | `W_MCP_VAR_MISSING` | warning (doctor) | a referenced variable is not defined (`{name}`, `{var}`) |
+| `W_MCP_EXE_MISSING` | warning (doctor) | the local executable is not in `PATH` (`{name}`, `{command}`) |
+| `W_MCP_REPO_REFERENCED` | warning | `repo :remove` removed a repo an MCP definition still names (`{name}`, `{repo}`) |
 | `E_MCP_UNKNOWN` | error (1) | `mcp :enable/:disable` names a server that does not exist (`{name}`) |
 
 ### 17.10 Spike and success criterion [M-D12, M-S03]
 
-Before implementation, a manual spike on Adolfo's Windows machine verifies: user environment variables expanded by the Claude Code CLI, the Claude desktop app (Code tab, Worktree off) and OpenCode; Claude's `cmd /c` requirement for `npx`; whether OpenCode needs it; and which OpenCode `mcp` layout (V1 or V2) the installed version reads. M8 is accepted when Adolfo's three Posgrados databases work from that project's loom in Claude Code and OpenCode on Windows.
+Done 2026-12-01 (`documents/docs/spikes/M8-MCP.md`, results in `FORMULACION-MCP.md`). The spike verified: user environment variables expanded by the Claude Code CLI, the Claude desktop app (Code tab, Worktree off) and OpenCode; Claude's `cmd /c` requirement for `npx`; whether OpenCode needs it; and which OpenCode `mcp` layout (V1 or V2) the installed version reads. M8 is implemented in 1.1 and its automated tests are green; M8 is accepted when Adolfo's three Posgrados databases work from that project's loom in Claude Code and OpenCode on Windows (manual validation pending).
 

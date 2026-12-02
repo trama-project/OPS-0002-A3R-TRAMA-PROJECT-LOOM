@@ -1,6 +1,6 @@
 # Trama — OPS-0001-A3R-TRAMA-PROJECT-COR
 
-Herramienta de consola en **Go** que permite a un equipo compartir el conocimiento de sus agentes de IA (instrucciones, skills, comandos, subagentes, documentos, herramientas) entre varios repositorios de un mismo proyecto, sin ensuciar esos repositorios. El conocimiento vive en un repo propio, el **loom**; cada repo de código solo recibe un pointer. Etapa: **v1.0.0 publicada; en curso 1.0.1** (2026-12-01).
+Herramienta de consola en **Go** que permite a un equipo compartir el conocimiento de sus agentes de IA (instrucciones, skills, comandos, subagentes, documentos, herramientas y servidores MCP) entre varios repositorios de un mismo proyecto, sin ensuciar esos repositorios. El conocimiento vive en un repo propio, el **loom**; cada repo de código solo recibe un pointer. Etapa: **v1.0.1 publicada; en curso 1.1.0 (M8, servidores MCP)** (2026-12-01).
 
 **Especificación (fuente de verdad):** `../../loom/documents/docs/SPEC.md` (0.3.0, aprobado). No está dentro del repo.
 
