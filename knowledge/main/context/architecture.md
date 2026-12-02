@@ -1,17 +1,44 @@
-# Arquitectura (objetivo de M0)
+# Arquitectura
+
+## Paquetes Go
 
 | Ruta | Contenido |
 |---|---|
-| `cmd/trama/` | `main.go`: llama a `cli.Run(args, stdout, stderr) int` y sale con ese código. Nada más |
-| `internal/cli/` | Despacho de comandos. Único paquete que escribe en la salida |
-| `internal/i18n/` | Diccionarios `en` y `es`, `T(key, params)`, `ResolveLang(...)` |
+| `cmd/trama/` | `main.go`: llama a `cli.Run(...)` y sale con su código. Nada más |
+| `internal/cli/` | Despacho de comandos, ayuda, `--json` y salida. Único paquete que escribe en la salida |
+| `internal/grammar/` | Tabla de sujetos, acciones y modificadores |
+| `internal/config/` | Configuración global e idioma |
+| `internal/i18n/` | Diccionarios `en` y `es`, `T(key, params)` |
 | `internal/failure/` | Errores con código estable (`E_<AREA>_<CAUSE>`), clave y parámetros |
-| `internal/version/` | `Version`, inyectada con `-ldflags "-X …"` (`dev` por defecto) |
-| `spikes/` | Código temporal de pruebas técnicas; se elimina al cerrar M0 |
+| `internal/format/` | Formatos JSON (`loom.json`, `knowledge.json`, pointer, state) y validaciones |
+| `internal/store/` | Lectura estricta y escritura atómica de JSON |
+| `internal/gitx/` | Runner de git sin shell, con entorno saneado y timeouts |
+| `internal/guard/` | Escritura acotada en repos, pointer, commits scoped y push lock |
+| `internal/project/` | Localización del project desde un directorio |
+| `internal/linkfs/` | Enlaces, copias de árbol y hashes |
+| `internal/driver/` | Drivers declarativos de Claude Code y OpenCode |
+| `internal/canonical/` | Comandos y subagentes canónicos en Markdown |
+| `internal/materialize/` | Plan, aplicación y undo de materializaciones |
+| `internal/mcp/` | Formato canónico MCP, traducción y conversión desde `.mcp.json`/`opencode.json` |
+| `internal/migrate/` | Migraciones de formato y backups |
+| `internal/ops/` | Casos de uso: project, repo, agent, skill, knowledge, MCP, doctor |
+| `internal/ui/` | Niveles, símbolos, tablas y progreso |
+| `internal/urlnorm/` | Normalización de URLs de git |
+| `internal/version/` | Versión inyectada con `-ldflags` |
+
+## Flujo
+
+1. `cli` parsea, carga la configuración y elige el caso de uso.
+2. `ops` lee el manifest, knowledge y state, y decide qué materializar.
+3. `driver` traduce instrucciones, skills, comandos, subagentes y MCP a la forma de cada agente.
+4. `materialize` escribe a través de `guard` en repos, o directamente en la raíz del project, registrando targets y hashes en state.
+5. `guard` y `gitx` son los únicos que escriben en repos y ejecutan git.
 
 ## Reglas
+
 - `internal/*` no imprime ni llama a `os.Exit`; devuelve valores o `*failure.Error`. `cli` traduce y fija el código de salida.
 - Ningún paquete de `internal/` importa `internal/cli`.
-- Idioma: `--lang`, luego `TRAMA_LANG`, luego config global (M1), luego `en`. Una clave que falta cae a `en`; si falta en `en`, se devuelve la clave.
-- Códigos de salida: 0 éxito, 2 error de uso, 1 cualquier otro error.
-- Los paquetes de M1 en adelante (gramática, formatos, protección de repos, drivers) siguen `../../DOC/docs/SPEC.md`.
+- Todo lo que Trama escribe en un repo pasa por `guard`; nunca se sobrescribe un archivo versionado o ajeno.
+- Los archivos generados se registran en `state.json` con hash y se excluyen con `.git/info/exclude`.
+- Los valores de variables de entorno nunca se leen para salida, logs o archivos; solo se comprueba su presencia.
+- La especificación y las decisiones viven en `../../loom/documents/spec/SPEC.md` y `../../loom/knowledge/main/context/decisions/`.

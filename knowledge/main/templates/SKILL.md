@@ -12,6 +12,7 @@ description: Qué hace y cuándo usarla, con las palabras que usaría quien la n
 
 ## Reglas
 - <Lo que nunca debe hacerse al aplicarla.>
+- No incluyas secretos ni valores de variables de entorno.
 
 ## Ejemplo
 <Entrada y salida esperadas.>

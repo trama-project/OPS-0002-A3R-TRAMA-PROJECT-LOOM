@@ -1,31 +1,57 @@
 # context/ — Conocimiento del proyecto
 
-Estos archivos **no se cargan siempre**: `AGENTS.md` los indexa y el agente lee el que necesita.
-Desde el repo de código esta carpeta se ve como `../../loom/knowledge/main/context/`.
-Alguno puede ser un enlace compartido con otra instancia: ver `agents-layer.md`, sección "Compartido".
+Estos archivos **no se cargan siempre**: `AGENTS.md` los indexa y el agente lee el que necesita. Desde un repositorio de código esta carpeta se ve como `../../loom/knowledge/main/context/`.
 
-| Archivo | Qué contiene | Quién lo actualiza |
+## Estructura
+
+| Ruta | Contiene | Quién lo actualiza |
 |---|---|---|
-| `environment.md` | Nombres, rutas, credenciales por nombre, comandos | Tú, cuando cambie el entorno |
-| `project.md` | Negocio, alcance, restricciones del encargo, glosario | Tú, al inicio y en cada cambio de alcance |
-| `architecture.md` | Módulos, capas, modelo de datos y reglas que valida la aplicación | Tú, en cada decisión estructural |
-| `conventions.md` | Estilo de código, API, migraciones, git | Tú |
+| `project.md` | Qué es Trama, alcance, vocabulario | Tú, al cambiar el alcance |
+| `architecture.md` | Paquetes Go, flujo de datos y reglas estructurales | Tú, en cada cambio estructural |
+| `conventions.md` | Estilo de código, tests, git y nombres | Tú |
+| `environment.md` | Rutas, versiones, comandos y flujo de trabajo | Tú, al cambiar el entorno |
 | `status.md` | Hecho / en curso / pendiente / bloqueos | El agente al cerrar tareas; tú revisas |
-| `agents-layer.md` | Cómo está montada esta capa: enlaces, compartido, MCP, skills, normas de nombres | Tú, al cambiar la configuración |
-| `db-roles-and-grants.md` | Roles de base de datos y cómo se conceden permisos | Tú. **Bórralo si este repo no administra BD** |
-| `decisions/` | Un ADR por decisión, con enmiendas `[V<n>]` | Tú o el agente con `/cmd_create_new_adr` |
-| `plans/` | Planes de trabajo (`PLN`) e instrucciones para agentes (`INS`) | Quien planifica; el ejecutor solo anota |
-| `changelog/` | Registro de cambios, un archivo por mes | El agente al cerrar cada tarea |
-| `audits/` | Auditorías de contexto o de código (solo reporte) | Quien audita |
-| `api/` | Contratos exportados (OpenAPI…). Se sobrescriben en cada exportación | La exportación |
+| `plans/` | Planes de trabajo (`PLN####-<slug>.md`) e instrucciones (`INS####-<slug>.md`) | Quien planifica; el ejecutor solo anota |
+| `decisions/` | Un ADR por decisión (`ADR####-<slug>.md`) | Tú o el agente con `cmd-create-new-adr` |
+| `changelog/` | Registro de cambios, un archivo por mes (`YYYY-MM.md`) | El agente al cerrar cada tarea |
 
-## Qué SÍ escribir
-- Lo que no se deduce leyendo el código: reglas que se validan en la aplicación, restricciones
-  del contrato o del cliente, motivos de una decisión.
+## Otros directorios de knowledge/main
+
+| Ruta | Contiene |
+|---|---|
+| `commands/` | Comandos canónicos (Markdown con `name`, `description` y overrides `claude:`/`opencode:`) |
+| `agents/` | Subagentes canónicos |
+| `adapters/claude/` | Instrucciones específicas de Claude (se cargan desde el `CLAUDE.md` materializado) |
+| `adapters/opencode/` | Instrucciones específicas de OpenCode (se cargan desde el `opencode.json` materializado) |
+| `mcp/` | Definiciones canónicas de servidores MCP (vacío en este loom) |
+| `templates/` | Plantillas para crear comandos, agentes, ADR y skills; ningún agente las carga |
+
+## Convención de nombres
+
+- **Planes:** `plans/<ID>-<slug>.md`. El ID es corto (`PLN0005`, `INS0001`); el slug va en minúsculas con guiones y describe el tema, sin `PLAN-01` ni prefijos. Ejemplos: `plans/PLN0005-m2-agentes-y-materializacion.md`, `plans/INS0001-prueba-de-humo.md`.
+- **Decisiones:** `decisions/ADR####-<slug>.md`. Ejemplo: `decisions/ADR0002-materializacion-por-driver.md`.
+- **Changelog:** `changelog/YYYY-MM.md`. Ejemplo: `changelog/2026-11.md`.
+- **Sin el prefijo ``** y sin nombres en mayúsculas con guiones bajos.
+- Los enlaces entre archivos usan el nombre nuevo completo.
+
+## Qué escribir
+
+- Lo que no se deduce leyendo el código: reglas que valida la aplicación, restricciones del contrato o del cliente, motivos de una decisión.
 - Nombres exactos y rutas, para que el agente no adivine.
 - Lo que ya salió mal una vez.
 
 ## Qué NO escribir
+
 - Documentación que duplique el código (listas de endpoints, campos de una tabla).
-- Valores de credenciales, tokens o cadenas de conexión completas.
+- Valores de credenciales, tokens o cadenas de conexión completas. Solo nombres de variables.
 - Texto largo sin estructura: si no cabe en una tabla o una lista, probablemente sobra.
+
+## Documentos fuera de context/
+
+La especificación, la formulación, las guías y los spikes viven en `loom/documents/`:
+
+- `documents/spec/` — `SPEC.md` y `SPEC-0.1.md`.
+- `documents/formulation/` — `FORMULACION.md` y `FORMULACION-MCP.md`.
+- `documents/guides/` — `MIGRATING-FROM-V0.md`.
+- `documents/spikes/` — resultados y guías de spikes.
+- `tools/spikes/m0/` — andamiaje ejecutable del spike M0.

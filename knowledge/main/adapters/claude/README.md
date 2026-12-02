@@ -1,8 +1,10 @@
 # Adapter: Claude Code / Claude Desktop
 
-- `CLAUDE.md` importa `AGENTS.md` para no duplicar contenido. Se enlaza a la raíz del repo.
-- Las skills se exponen en `.claude/skills` (`AGT/scripts/link.ps1 … -Agents opencode,claude`).
-- Los servidores MCP de la app de escritorio se declaran en su propio
-  `claude_desktop_config.json`, con la forma `mcpServers` (`command`, `args`, `env`).
-  **La app no expande `{env:...}`**: los valores van literales, así que evita poner ahí
-  credenciales de roles con permisos de escritura.
+Trama materializa un `CLAUDE.md` en la raíz del repo (o del project) que importa `AGENTS.md` y este adaptador. No lo edites en el repo; edita el loom.
+
+- **Skills:** Trama las expone en `.claude/skills/` (link con respaldo `copy`).
+- **Comandos y subagentes:** se traducen a `.claude/commands/` y `.claude/agents/`.
+- **MCP:** las definiciones de `knowledge/main/mcp/` se traducen a `.mcp.json`; los valores son referencias `${NAME}` y cada miembro define sus variables. En Windows, un comando local que resuelve a `.cmd`/`.bat` (`npx`, `pnpm`, `yarn`) se envuelve como `cmd /c`.
+- **App de escritorio:** usa su propio `claude_desktop_config.json` con `mcpServers` (`command`, `args`, `env`). No interpreta la sintaxis `{env:...}` de OpenCode; no pongas ahí credenciales de escritura literales.
+- **Confianza:** la primera vez que un servidor local aparece en la máquina, Claude/Trama pide aprobación; el comando puede leer todas las variables de entorno del usuario.
+- **Reglas:** no escribas secretos en el loom; usa solo nombres de variables. No ejecutes `git commit`/`push` sin pedirlo.

@@ -1,6 +1,6 @@
 ---
 name: cmd-analyze-project
-description: Análisis exhaustivo del repositorio y documentación completa en la capa de agentes (AGT)
+description: Análisis exhaustivo del repositorio y documentación completa en el contexto del loom
 ---
 # Análisis exhaustivo y documentación del proyecto
 
@@ -11,28 +11,28 @@ Si el alcance está vacío, analiza **todo el repositorio**. Si nombra un módul
 
 ## Para qué sirve este trabajo
 
-Este repositorio tiene una capa de agentes (`AGT/`) que vive fuera del repo y se expone con enlaces:
+El conocimiento del proyecto vive en el loom (`loom/knowledge/main/`), fuera del repositorio, y Trama lo materializa en los agentes:
 
 | En el repo | Apunta a | Uso |
 |---|---|---|
-| `AGENTS.md` | `AGT/AGENTS.md` | Lo único que un agente carga siempre |
-| `.agents/` | `AGT/context/` | Conocimiento que se lee bajo demanda |
-| `.opencode/agents`, `commands`, `skills` | `AGT/agents`, `commands`, `skills` | Subagentes, comandos y skills |
+| `CLAUDE.md` / `opencode.json` | `../../loom/knowledge/main/AGENTS.md` + adapters | Lo único que un agente carga siempre |
+| `context/` (bajo demanda) | `../../loom/knowledge/main/context/` | Conocimiento que se lee bajo demanda |
+| `.claude/`, `.opencode/` | `../../loom/knowledge/main/{commands,agents}`, `../../loom/skills` | Subagentes, comandos y skills |
 
-Hoy esa capa es una **plantilla sin llenar**: casi todo son `<PLACEHOLDER>` y comentarios de ayuda.
+El contexto del loom puede estar incompleto: actualízalo con lo que verifiques en el código, sin inventar.
 Tu tarea es entender el aplicativo a fondo y dejar ese conocimiento escrito ahí.
 
 El lector de lo que escribas es otro agente (o tú mismo) en una sesión futura, **sin memoria** de
-esta. Empezará solo con `AGENTS.md` y abrirá el archivo de `.agents/` que necesite. Lo que no quede
+esta. Empezará solo con `AGENTS.md` y abrirá el archivo de `../../loom/knowledge/main/context/` que necesite. Lo que no quede
 escrito, se pierde. Lo que quede escrito pero sea falso, es peor que no tenerlo: ese agente
 programará sobre una suposición. Por eso importan dos cosas por encima de todo: **cobertura
 completa** y **afirmaciones verificadas en el código**.
 
 ## Antes de empezar, lee
 
-1. `AGENTS.md` y `.agents/README.md`: estructura de la capa y qué va en cada archivo.
-2. Todos los archivos de `.agents/`: cada uno trae arriba un comentario que explica cómo llenarlo.
-3. `.agents/decisions/README.md`: formato de los ADR.
+1. `AGENTS.md` y `../../loom/knowledge/main/context/README.md`: estructura de la capa y qué va en cada archivo.
+2. Todos los archivos de `../../loom/knowledge/main/context/`: cada uno trae arriba un comentario que explica cómo llenarlo.
+3. `../../loom/knowledge/main/context/decisions/` y `../../loom/knowledge/main/templates/ADR.md`: formato y numeración de los ADR.
 4. `BOTS`, `.info/`, `Tasks.txt`, `notas.md`: documentación previa del proyecto. Trátala como
    **hipótesis**, no como verdad: parte está desactualizada. Cuando el código la contradiga, gana
    el código y anotas la discrepancia.
@@ -41,8 +41,8 @@ completa** y **afirmaciones verificadas en el código**.
 
 - **Solo lectura sobre el código.** No modifiques fuentes, `pom.xml`, `application.properties` ni
   nada del proyecto. No arregles lo que encuentres: documéntalo.
-- **Escribe únicamente a través de los enlaces**: `AGENTS.md` y `.agents/**`. No crees archivos
-  reales en el repositorio. No toques `.opencode/`, ni `adapters/`, `scripts/` o `templates/` de AGT.
+- **Escribe únicamente en el loom**: `../../loom/knowledge/main/context/**` (y `AGENTS.md` si hace falta). No crees archivos
+  reales en el repositorio. No toques `.opencode/`, `.claude/`, ni `adapters/` o `templates/` del loom.
 - **No abras `.env.properties`.** Los nombres de las variables se obtienen de las referencias
   `${VARIABLE}` en los `application.properties`. Nombres sí, valores nunca. Lo mismo para cualquier
   credencial, token o cadena de conexión que aparezca en el código: anota que existe y dónde, no
@@ -50,7 +50,7 @@ completa** y **afirmaciones verificadas en el código**.
 - **No ejecutes la aplicación, ni tests, ni builds.** Este análisis es estático. Tampoco
   `git commit`, `push` ni `reset`.
 - **No inventes.** Lo que no se pueda confirmar leyendo el repo se escribe como
-  `PENDIENTE: <pregunta concreta>` y se lista en `.agents/status.md`. Esto aplica sobre todo al
+  `PENDIENTE: <pregunta concreta>` y se lista en `../../loom/knowledge/main/context/status.md`. Esto aplica sobre todo al
   contexto de negocio (cliente, alcance contratado, hitos, cronograma) y a los roles de base de
   datos: no se deducen del código.
 - **Cada afirmación técnica lleva su evidencia**: ruta del archivo y, si ayuda, la clase o el método.
@@ -66,7 +66,7 @@ Un análisis exhaustivo se rompe cuando se saltan archivos sin que nadie lo note
 
 1. Obtén el commit y la rama (`git log -1 --format=%h`, `git status`) y la lista de archivos
    versionados (`git ls-files`).
-2. Crea `.agents/reference/_inventory.md` con una tabla por módulo:
+2. Crea `../../loom/knowledge/main/context/reference/_inventory.md` con una tabla por módulo:
    `ruta | estado (pendiente / leído) | documentado en`.
 3. Ve marcando cada archivo al leerlo. Este archivo es también tu punto de reanudación: si la
    sesión se corta o el contexto se compacta, al volver léelo y continúa desde ahí en vez de
@@ -163,28 +163,27 @@ No propongas el arreglo en detalle; basta con dejarlo localizable.
 
 ## Qué dejar escrito
 
-Hay dos niveles. La plantilla pide que `.agents/` contenga solo lo que no se deduce del código;
+Hay dos niveles. El contexto del loom contiene solo lo que no se deduce del código;
 eso se respeta en el nivel 1. El nivel 2 es una **excepción pedida a propósito** por el dueño del
 proyecto: una referencia exhaustiva que ahorra a un agente releer cientos de archivos.
 
-### Nivel 1 — Archivos de la plantilla (cortos, indexados)
+### Nivel 1 — Archivos del contexto (cortos, indexados)
 
-Llénalos siguiendo el comentario de ayuda de cada uno y bórralo al terminar. No debe quedar
+Llénalos con datos verificados y sin comentarios de ayuda. No debe quedar
 ningún `<PLACEHOLDER>`: o se reemplaza por un dato verificado, o por `PENDIENTE: <pregunta>`.
 
 | Archivo | Contenido |
 |---|---|
-| `AGENTS.md` | Menos de 100 líneas. Qué es el sistema, stack con versiones, comandos, área crítica, reglas duras concretas de este proyecto, y la tabla de punteros a `.agents/` ampliada con los archivos de `reference/`. |
-| `.agents/environment.md` | Fuente única de nombres: módulos, rutas, puertos, context path, prefijos, **nombres** de variables de entorno y qué componente usa cada una, comandos y desde qué directorio. |
-| `.agents/architecture.md` | Forma del sistema, tabla de módulos, diagrama de dependencias en texto (marca ciclos), modelo de datos resumido, qué garantizan los mecanismos y **qué reglas valida solo la aplicación**. Esta última sección es la más valiosa. |
-| `.agents/conventions.md` | Solo convenciones que el código **ya sigue**: nombres, capas, records de entrada y salida, errores, rutas, tests, git. Señala dónde el propio código es inconsistente. |
-| `.agents/project.md` | Lo que el código permite afirmar del negocio y un glosario de términos del dominio (cohorte, aspirante, admitido, legalización, plazo…). Lo demás, `PENDIENTE`. |
-| `.agents/agents-layer.md` | Enlaces que existen realmente, agente conectado, permisos de `opencode.json`, MCP y skills (si no hay, dilo). |
-| `.agents/db-roles-and-grants.md` | No se deduce del código. No lo borres ni lo inventes: deja `PENDIENTE` y pregúntame si aplica. |
-| `.agents/decisions/ADR-NNN-*.md` | Un ADR por cada decisión estructural **evidente en el código** (por ejemplo: monolito modular Maven, separación `api-auth` / `platform/security`, mapeo universal por anotación). Estado **Propuesto**: el motivo lo infieres tú y lo confirmo yo. Actualiza la tabla de `decisions/README.md`. |
-| `.agents/status.md` | Fecha, qué quedó documentado, y todas las preguntas `PENDIENTE` reunidas en "Bloqueos / preguntas abiertas". |
+| `AGENTS.md` | Menos de 100 líneas. Qué es el sistema, stack con versiones, comandos, área crítica, reglas duras concretas de este proyecto, y la tabla de punteros a `../../loom/knowledge/main/context/` ampliada con los archivos de `reference/`. |
+| `../../loom/knowledge/main/context/environment.md` | Fuente única de nombres: módulos, rutas, puertos, context path, prefijos, **nombres** de variables de entorno y qué componente usa cada una, comandos y desde qué directorio. |
+| `../../loom/knowledge/main/context/architecture.md` | Forma del sistema, tabla de módulos, diagrama de dependencias en texto (marca ciclos), modelo de datos resumido, qué garantizan los mecanismos y **qué reglas valida solo la aplicación**. Esta última sección es la más valiosa. |
+| `../../loom/knowledge/main/context/conventions.md` | Solo convenciones que el código **ya sigue**: nombres, capas, records de entrada y salida, errores, rutas, tests, git. Señala dónde el propio código es inconsistente. |
+| `../../loom/knowledge/main/context/project.md` | Lo que el código permite afirmar del negocio y un glosario de términos del dominio (cohorte, aspirante, admitido, legalización, plazo…). Lo demás, `PENDIENTE`. |
+| `../../loom/knowledge/main/context/README.md` | Estructura del contexto, convención de nombres y qué va en cada archivo. |
+| `../../loom/knowledge/main/context/decisions/ADR####-<slug>.md` | Un ADR por cada decisión estructural **evidente en el código** (por ejemplo: monolito modular Maven, separación `api-auth` / `platform/security`, mapeo universal por anotación). Estado **Propuesto**: el motivo lo infieres tú y lo confirmo yo. Sigue `../../loom/knowledge/main/templates/ADR.md` y usa el siguiente `ADR####` libre. |
+| `../../loom/knowledge/main/context/status.md` | Fecha, qué quedó documentado, y todas las preguntas `PENDIENTE` reunidas en "Bloqueos / preguntas abiertas". |
 
-### Nivel 2 — Referencia exhaustiva en `.agents/reference/`
+### Nivel 2 — Referencia exhaustiva en `../../loom/knowledge/main/context/reference/`
 
 Cada archivo empieza con una línea de vigencia:
 `> Generado el <AAAA-MM-DD> sobre el commit <hash>. Es una foto: si contradice al código, gana el código.`
@@ -202,7 +201,7 @@ Cada archivo empieza con una línea de vigencia:
 | `build.md` | Grafo Maven, versiones, plugins, perfiles, cómo se empaqueta y se arranca. |
 | `findings.md` | Hallazgos de la fase 3 y discrepancias con la documentación previa. |
 
-Actualiza también la tabla de `.agents/README.md` para que incluya `reference/`.
+Crea `../../loom/knowledge/main/context/reference/` solo si este análisis la usa y actualiza `../../loom/knowledge/main/context/README.md` para incluirla.
 
 ## Estilo de escritura
 
@@ -219,7 +218,7 @@ Actualiza también la tabla de `.agents/README.md` para que incluya `reference/`
 Antes de dar el trabajo por terminado, comprueba:
 
 1. En `_inventory.md` no queda ningún archivo en `pendiente`, o los que queden tienen motivo.
-2. No queda ningún `<PLACEHOLDER>` ni comentario de ayuda de la plantilla en los archivos que llenaste.
+2. No queda ningún `<PLACEHOLDER>` ni comentario de ayuda en los archivos que llenaste.
 3. Ningún archivo contiene valores de secretos.
 4. `git status` sigue limpio: no creaste ni modificaste nada dentro del repositorio.
 5. Cada ruta y cada clase que citas existe (verifica una muestra con búsqueda).

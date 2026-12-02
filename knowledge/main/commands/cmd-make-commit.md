@@ -15,9 +15,9 @@ Antes de redactar:
 3. Entrega el mensaje **solo como texto**, en un bloque de código listo para copiar. **No ejecutes
    `git add`, `git commit`, `git push` ni `git reset`.**
 
-Formato del mensaje: el de `.agents/conventions.md`, sección **Git**. Si esa sección no define uno, utiliza este por defecto:
+Formato del mensaje: el de `../../loom/knowledge/main/context/conventions.md`, sección **Git**. Si esa sección no define uno, utiliza este por defecto:
 
-Formato del mensaje (tomado de `.agents/context/conventions.md`, sección **Git**):
+Formato del mensaje (tomado de `../../loom/knowledge/main/context/conventions.md`, sección **Git**):
 
 ```
 <AUTHOR>:
