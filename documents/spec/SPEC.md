@@ -1,6 +1,6 @@
 # Trama — Specification
 
-> Status: **approved draft 0.5.0** (2026-12-02; version 1.2.0 implemented). Supersedes draft 0.1 (kept as `SPEC-0.1.md`).
+> Status: **approved draft 0.5.1** (2026-12-02; version 1.2.1 implemented). Supersedes draft 0.1 (kept as `SPEC-0.1.md`).
 > 0.2.1: M0 results applied (spikes S1-S3, ADR0001, ADR0002).
 > 0.2.2: M1-A decisions applied (error codes, value rules, URL form, Windows names, language origin).
 > 0.2.3: M1-B closed (git runner, repository protection, `project :new/:join`, `repo :add/:fetch/:remove/:list`, M1-B error and warning codes).
@@ -18,6 +18,7 @@
 > 0.4.2: M8 implemented. Canonical MCP files, Claude and OpenCode translation, per-repo selection, personal opt-out, trust by hash, import with reference conversion, push secret check, doctor findings and `mcp :list/:disable/:enable`; `loom :push` shows the change list before committing. Adds `W_MCP_EXE_MISSING` and `W_MCP_REPO_REFERENCED`; an unknown OpenCode version uses V2.
 > 0.4.3: M8 accepted by D-15 with the JL_LOOM validation (local Postgres in Claude CLI and OpenCode); the three Posgrados databases are deferred by Adolfo. OpenCode V2 writes `disabled` and snake_case oauth keys; the Windows doctor reminder includes the OpenCode service/restart and the security docs cover the agent reading the environment and special characters.
 > 0.5.0: version 1.2.0. MCP `os` filter and `${TRAMA_LOOM}`; doctor `W_MCP_VAR_CHARS` (the only exception to "presence only", value examined in memory only); `skill :update`; adapter `permission`/`permissions` with `W_ADAPTER_KEY_IGNORED` and `W_ADAPTER_INVALID`; `opencode.jsonc` import with `W_IMPORT_JSONC_INVALID`; `loom :relocate` (resumable through `pendingRelocation`, creates missing pointers) and `repo :relocate` with `W_RELOCATE_MISSING_CLONE`; stale materializations pruned by `project :link`/`loom :pull`; offline `project :migrate --dry-run`; versioning per ADR0003.
+> 0.5.1: version 1.2.1. Module path and URLs move to the `trama-project` organization; import ledger and `knowledge :imports/:settle`; embedded `cmd-trama-normalize` with `project :builtins` opt-out and loom precedence; `loom :relocate --from` for an origin that is already new; `project :join --dir` is the parent folder and the destination is announced before cloning; brand assets.
 > Every rule here traces to a decision in `FORMULACION.md` (IDs such as D-24 are given in brackets).
 > Technical spikes of M0 are recorded in `documents/spikes/M0-RESULTADOS.md`.
 
@@ -97,6 +98,7 @@ cuentera-loom/
       AGENTS.md                    common instructions
       context/                     common context
       context/imported/<source>/   imported files that could not map directly
+      context/imported/ledger.json import ledger (§4.6)
       commands/                    common commands (canonical format, §7.5)
       agents/                      common subagents (canonical format, §7.5)
       mcp/                         MCP server definitions (canonical JSON, §17)
@@ -106,6 +108,7 @@ cuentera-loom/
         opencode/                  OpenCode-specific: opencode.json, plugins/, role, overrides
       context/imported/<repo>/     content brought in by knowledge :import (§10)
   documents/
+  documents/brand/                   brand assets (not materialized automatically)
   tools/
 ```
 
@@ -191,6 +194,7 @@ Nothing else [D-19].
   "excludeBlocks": [ { "repo": "cuentera-api", "lines": ["/CLAUDE.md", "/.claude/"] } ],
   "mcpTrust": { "posgrados-railway": "sha256:…" },
   "mcpDisabled": ["jira"],
+  "builtinsDisabled": ["cmd-trama-normalize"],
   "pendingRelocation": { "old": "https://host/old-loom.git", "new": "https://host/new-loom.git" }
 }
 ```
@@ -200,11 +204,37 @@ Nothing else [D-19].
 command + args) and `mcpDisabled` the personal opt-out; both are optional and
 never go to the loom. `pendingRelocation` is optional and local: `loom :relocate`
 writes it before changing the origin and removes it when every pointer is done,
-so an interrupted run resumes with the same new URL.
+so an interrupted run resumes with the same new URL. `builtinsDisabled` is the
+personal opt-out of embedded commands.
 
 ### 4.5 URL normalization
 
 `https://host/a/b`, `https://host/a/b.git` and `git@host:a/b.git` are the same repository. All comparisons use the normalized form [H-18]: `host/path` for every transport (no scheme), host lowercased, default ports 443 (https) and 22 (ssh) removed (other ports kept), final `.git` and trailing slashes removed, and the path keeps its case. Credentials, control characters, empty, `.` or `..` path segments, and an empty path are rejected.
+
+### 4.6 Import ledger
+
+`knowledge/main/context/imported/ledger.json` (`format: 1`) records what `knowledge :import` wrote:
+
+```json
+{
+  "format": 1,
+  "entries": [
+    {
+      "path": "knowledge/main/context/imported/api/AGENTS.md",
+      "source": "api", "from": "repo", "kind": "imported",
+      "sha256": "sha256:…", "imported_at": "2026-12-02T10:00:00Z",
+      "trama": "1.2.1", "status": "pending"
+    }
+  ]
+}
+```
+
+- `path` is loom-relative with `/`; `source` is what was passed to the import; `from` is `repo` or `path`.
+- `kind` is `structural`, `imported`, `skill`, `mcp`, `documents` or `tools`.
+- `status` is `pending` or `settled`. A missing file is an empty ledger; a newer `format` is `E_FORMAT_NEWER`.
+- `knowledge :import` upserts one entry per written file (the last import of the same path replaces it) and `--dry-run` writes nothing.
+- `knowledge :imports` lists pending entries (with `--all`, settled ones too) and whether the file is unchanged, changed or missing; `knowledge :settle "<path>"` (or `--all`) marks entries settled without deleting anything.
+- The ledger is versioned content and travels with `loom :push`.
 
 ---
 
@@ -294,6 +324,7 @@ trama <subject> :<action> [--<modifier> "<value>"]… "<argument>"
 | `E_REPO_MISSING` | 1 | `knowledge :import --from repo` names a repo without a local clone (`{name}`); suggests `repo :fetch`. |
 | `E_IMPORT_EXISTS` | 1 | the import destination already exists (`{path}`); remove or rename it before reimporting. |
 | `E_IMPORT_SOURCE` | 1 | the import source is not an absolute readable folder outside the project (`{path}`). |
+| `E_IMPORT_UNKNOWN` | 1 | `knowledge :settle` names a path that is not in the import ledger (`{path}`). |
 
 ### 5.2 Warnings (M1)
 
@@ -336,11 +367,12 @@ themselves. Codes are stable and independent of language.
 | Command | Behavior | Modifiers (default) |
 |---|---|---|
 | `project :new "<name>"` | Creates the project and an empty, structured loom (`git init`, base `.gitignore`, `knowledge/main`). Offline unless a remote is given. | `--loom-remote "<url>"` (none) |
-| `project :join "<url>"` | Clones the loom, then every repo in the manifest, then materializes active agents (none yet for a new member). With `--from repo`, the URL is a code repo: clone it, read its pointer, continue. | `--from loom\|repo` (**loom**) · `--dir "<path>"` (current dir) [D-39] |
+| `project :join "<url>"` | Clones the loom, then every repo in the manifest, then materializes active agents (none yet for a new member). With `--from repo`, the URL is a code repo: clone it, read its pointer, continue. The destination is `<--dir>/<name from loom.json>`; the path is announced before cloning repos and returned in `--json`. | `--from loom\|repo` (**loom**) · `--dir "<parent>"` (current dir) [D-39] |
 | `project :link` / `:unlink` | Materializes / removes all agent files according to state and manifest. `:link` also removes recorded materializations that are no longer in the loom (commands, subagents, skills, MCP files) when they are Trama's and were not edited locally; an edited one is kept with `W_LOCAL_EDIT`. Offline. | `--missing ask\|fetch\|abort` (**ask**) on `:link` |
 | `project :status` | Loom state, present/missing repos, broken or modified materializations. | — |
-| `project :doctor` | Diagnostics: link capability, pointers vs manifest, driver/agent versions, unexpected files in repos, pending migrations. | — |
+| `project :doctor` | Diagnostics: link capability, pointers vs manifest, driver/agent versions, embedded commands with their version and whether a loom file overrides them, unexpected files in repos, pending migrations. | — |
 | `project :migrate` | Backs up, applies pending format migrations to state, manifest, knowledge and pointers, re-materializes and reminds to `loom :push`. `--dry-run` prints the plan without a backup or writes and does not use the network; if the remote check would be needed, the plan reports that it will run when applying. | `--dry-run` (off) |
+| `project :builtins` | Lists the commands embedded in the binary with their version and whether this member disabled them or a loom file overrides them. `--disable "<name>"`/`--enable "<name>"` stores a personal opt-out in `state.json` and re-materializes. | `--disable`/`--enable` |
 
 Neither `project :new` nor `project :join` creates a project whose destination is inside a git working tree (`E_PROJECT_INSIDE_REPO`, with the repo root) or inside another Trama project (`E_PROJECT_NESTED`, with that project root). Both checks run on the nearest existing parent before anything is created; there is no `--force` in v1.
 
@@ -350,7 +382,7 @@ Neither `project :new` nor `project :join` creates a project whose destination i
 |---|---|---|
 | `loom :pull` | Refuses with `E_LOOM_DIRTY` if the loom has uncommitted changes. Fetches, reads `loom.json` and `knowledge/main/knowledge.json` from the remote with `git show` and refuses a newer format (`E_FORMAT_NEWER`) before touching anything. `git merge --ff-only`; a non-fast-forward is `E_LOOM_DIVERGED`. Re-materializes the active agents. Reports new manifest repos without cloning them (`W_NEW_REPOS`) [H-25] and undoes the materializations of repos removed upstream (`W_REPO_REMOVED_UPSTREAM`), never deleting a clone. Already up to date → message, exit 0. | — |
 | `loom :push` | Shows changed files before committing and pushing, refuses files that look like secrets or MCP definitions with literals (`E_LOOM_SECRET_SUSPECT`), commits quietly with the template message (or `--message`), fetches and stops with `E_LOOM_BEHIND` if the remote is ahead (asks for `:pull`), then pushes `HEAD:refs/heads/<branch>` explicitly without `--force` (with `-u` when there is no upstream). No changes and no pending commits → "up to date", exit 0. | `--message "<msg>"` (template) [D-34] |
-| `loom :relocate "<url>"` | Validates the URL with the normal policy and changes the loom `origin`. It writes `pendingRelocation` (old and new URL) in `.trama/state.json` before touching the origin; an interrupted run resumes when invoked again with the same new URL and clears the mark when done. For every repo with a clone, rewrites (or creates, like `repo :add`) `.trama-loomref.json` through `guard` with a scoped commit `chore(trama): relocate loom pointer` + `Trama-Generated: true` and pushes under the lock. A pointer with the old URL is recognized; `E_POINTER_FOREIGN` is only for a pointer that is neither the old nor the new URL. Repos without a clone produce `W_RELOCATE_MISSING_CLONE`. Idempotent; it does not push the loom and reminds to run `loom :push`. | `--dry-run` (off) |
+| `loom :relocate "<url>"` | Validates the URL with the normal policy and changes the loom `origin`. It writes `pendingRelocation` (old and new URL) in `.trama/state.json` before touching the origin; an interrupted run resumes when invoked again with the same new URL and clears the mark when done. For every repo with a clone, rewrites (or creates, like `repo :add`) `.trama-loomref.json` through `guard` with a scoped commit `chore(trama): relocate loom pointer` + `Trama-Generated: true` and pushes under the lock. A pointer with the old URL is recognized; `E_POINTER_FOREIGN` is only for a pointer that is neither the old nor the new URL. `--from "<old-url>"` sets the old URL explicitly when the origin is already the new one (for example after `project :join`). Repos without a clone produce `W_RELOCATE_MISSING_CLONE`. Idempotent; it does not push the loom and reminds to run `loom :push`. | `--dry-run` (off) · `--from "<old-url>"` |
 
 v1 commit template:
 ```
@@ -392,6 +424,8 @@ Trama-Generated: true
 | Command | Behavior | Modifiers (default) |
 |---|---|---|
 | `knowledge :import "<source>"` | Discovers, plans and applies an import (see §10). `--dry-run` prints the plan without writing. | `--from repo\|path` (**repo**) · `--as knowledge\|documents\|tools` (**knowledge**, path only) · `--clean ask\|yes\|no` (**ask**, repo only) · `--dry-run` (off) |
+| `knowledge :imports` | Lists the pending ledger entries (path, kind, source, date, status and whether the file is unchanged, changed or missing). `--all` includes settled entries. | `--all` (off) |
+| `knowledge :settle "<path>"` | Marks one ledger entry settled; a missing file can be settled too. It never deletes anything. | `--all` (marks every pending entry) |
 
 Future (segregation): `knowledge :new`, `knowledge :assign --to "<k>" "<repo>"`, `skill :enable --knowledge "<k>" "<id>"`.
 
@@ -459,6 +493,7 @@ Known duplication: OpenCode also reads `.claude/skills`; with both drivers activ
 - **Commands and subagents**: canonical Markdown with frontmatter `description` (required) and `name` (optional; defaults to the file name without `.md`, which must be a safe segment); body = prompt. The frontmatter subset is scalars plus the maps `claude:` and `opencode:`, whose keys are copied only to that agent; one nested block inside an agent map is allowed for structures such as `permission`. Each driver translates to its agent's format (Claude Markdown, OpenCode Markdown with `mode: subagent`; future: Codex TOML, Gemini TOML). A `README.md` (any case) inside `commands/`, `agents/` or their adapter overrides is ignored silently. Invalid canonical files are skipped with `W_CANONICAL_INVALID`.
 - **Override**: a file with the same name in `adapters/<agent>/commands/` or `adapters/<agent>/agents/` replaces the translation for that agent, verbatim.
 - **Adapter permissions**: `knowledge/main/adapters/opencode/opencode.json` may carry only `permission`, merged into the generated `opencode.json`; `knowledge/main/adapters/claude/settings.json` may carry only `permissions`, materialized as `.claude/settings.json` (repo or project mode). Any other top-level key is ignored with `W_ADAPTER_KEY_IGNORED`; `.claude/settings.local.json` is never touched. These files can never change commands, MCP servers, plugins, hooks, the environment or secrets; an adapter file that exists but is not valid JSON is ignored with `W_ADAPTER_INVALID` and never merged.
+- **Builtins**: `cmd-trama-normalize` is embedded in the binary (`internal/builtin/commands/*.md`), canonical, with `source: builtin` and the Trama version in the frontmatter. It is materialized like a loom command, follows the same state/hashes/`W_LOCAL_EDIT` rules and is recorded with the agent; a loom file with the same name wins and is reported by `project :doctor` as `builtin.overridden`. `project :builtins --disable` is a personal opt-out in `state.json` that is never pushed.
 - **Materialization**: translated files use `copy`, are recorded in state with their hash and follow the M2 rules (never overwrite a tracked or unmanaged target, keep local edits, exclude the paths).
 - **Role**: each agent's role instructions live in `adapters/<agent>/` and are layered after the common `AGENTS.md` [D-58].
 
@@ -556,7 +591,7 @@ The operation is **discover → plan → apply**. Discovery and planning never w
 
 **`--as documents|tools`:** path only; copies the tree to `loom/documents/<folder>/` or `loom/tools/<folder>/` (`E_IMPORT_EXISTS` if present). Nothing in `tools/` is executed.
 
-**After applying:** re-materialize the active agents (no cloning), print a summary (copied, identical, conflicts, excluded, skills) and remind to `loom :push`. Nothing is committed in the loom.
+**After applying:** re-materialize the active agents (no cloning), print a summary (copied, identical, conflicts, excluded, skills) and remind to `loom :push`. Every written file gets an entry in the import ledger (§4.6); a previous entry for the same path is replaced and `--dry-run` writes nothing. Nothing is committed in the loom.
 
 **Cleanup (repo source only):** candidates are copied files that are version-tracked (`git ls-files`), have no local change (`git status --porcelain` empty) and whose hash matches the copy. Untracked, ignored, modified, Trama materializations and the pointer are never removed. `ask` (default) lists them and asks `Remove these files from the repo? [y/N]` (default no) only on a terminal; otherwise it keeps them and warns `W_IMPORT_CLEANUP_SKIPPED`. `yes` removes without asking; `no` does nothing. Removal goes through `internal/guard` with one scoped commit `chore(trama): remove agent files imported into the loom` + `Trama-Generated: true`, the same safeguards (`E_REPO_BUSY`, hooks, no `--no-verify`) and the push lock. The confirmation is injected by the caller; tests never read the terminal.
 
@@ -618,6 +653,7 @@ The operation is **discover → plan → apply**. Discovery and planning never w
 | **M7 - Release 1.0** ✅ (2026-12-01) | `--json`, help per subject/action, installers with SHA-256, draft release workflow and installer CI, user docs (en/es), LICENSE (MIT), CHANGELOG and community files. |
 | **M8 - MCP servers (1.1)** ✅ accepted (2026-12-02, D-15) | Canonical `knowledge/main/mcp/<name>.json`, strict validation with references only, translation to Claude `.mcp.json` and OpenCode `opencode.json` (V1/V2), per-repo selection and personal opt-out, trust for local servers by hash, import of `.mcp.json`/`opencode.json` with secret conversion, `loom :push` secret check, `project :doctor` variable and executable checks, `mcp :list/:disable/:enable`, and English/Spanish `mcp.md`. Accepted with the JL_LOOM real validation (local Postgres in Claude CLI and OpenCode); the three Posgrados databases are deferred by Adolfo's decision. |
 | **M9 - Release 1.2** ✅ (2026-12-02) | Pending items 1-12, 14 and 15: MCP `os` filter and `${TRAMA_LOOM}`; doctor `W_MCP_VAR_CHARS`; `skill :update`; adapter `permission`/`permissions`; `opencode.jsonc` import; `loom :relocate` and `repo :relocate`; offline `project :migrate --dry-run`; faster Windows tests and `.gitattributes`; docs, SPEC 0.5.0 and ADR0003. |
+| **M10 - Release 1.2.1** ✅ (2026-12-02) | Module path and URLs move to `trama-project`; import ledger with `knowledge :imports/:settle`; embedded `cmd-trama-normalize` and `project :builtins`; `loom :relocate --from`; `project :join` parent-folder wording and destination message; brand assets. |
 
 > **M1 closed (2026-11-29).** M1-A delivered the grammar, formats, store, migration engine, project location, configuration and i18n. M1-B delivered the git runner, repository protection (pointer, scoped commit, push lock, integrity check) and `project :new`/`:join` plus `repo :add`/`:fetch`/`:remove`/`:list`, with the M1-B error and warning codes. Everything Trama writes in a code repository goes through `internal/guard`; no command touches user files or other branches. Integration tests use local bare remotes through an injected policy and run on Ubuntu and Windows in CI; no test uses the network.
 >
@@ -634,6 +670,8 @@ The operation is **discover → plan → apply**. Discovery and planning never w
 > **M7 closed (2026-12-01).** Trama 1.0.0 is ready to publish. Every command has a stable `--json` envelope with documented `data`, warnings and errors; help exists per subject and action in English and Spanish; installers verify SHA-256 and install without admin rights; the release workflow builds four platforms and creates a draft release from `CHANGELOG.md`; CI tests the installers. The repository includes the English and Spanish user documentation, the v0.0.0 migration guide, MIT `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md` and issue/PR templates. Grammar and `format: 1` are the compatibility baseline for 1.x. The maintainer still has to commit, tag `v1.0.0`, review the draft and publish it.
 >
 > **1.2.0 implemented (2026-12-02).** `loom :relocate` and `repo :relocate` cover moving repositories to another organization; `skill :update` refreshes the pool; the MCP `os` filter, `${TRAMA_LOOM}` and `W_MCP_VAR_CHARS` close the accumulated MCP items; adapters can contribute only `permission`/`permissions`; `opencode.jsonc` is imported after normalization; `project :migrate --dry-run` is offline; Windows CI runs the representative `-short` subset and the full suite stays on Linux. ADR0003 fixes the versioning convention. No `format` changed.
+>
+> **1.2.1 implemented (2026-12-02).** The repository, module and URLs move to the `trama-project` organization. `knowledge :import` records a ledger and `knowledge :imports/:settle` drive the embedded `/cmd-trama-normalize`; `project :builtins` toggles the embedded command per member and a loom file still wins. `loom :relocate --from` handles an origin that is already new, `project :join --dir` is documented and announced as the parent folder, and the brand assets live under `documents/brand/`.
 
 ## 16. Open items
 

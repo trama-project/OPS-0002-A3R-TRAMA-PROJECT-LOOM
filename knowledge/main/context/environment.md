@@ -2,8 +2,8 @@
 
 | Dato | Valor |
 |---|---|
-| Repositorio | `a-cubica-r/OPS-0001-A3R-TRAMA-PROJECT-COR` (público) |
-| Módulo Go | `github.com/a-cubica-r/OPS-0001-A3R-TRAMA-PROJECT-COR` |
+| Repositorio | `trama-project/OPS-0001-A3R-TRAMA-PROJECT-COR` (público) |
+| Módulo Go | `github.com/trama-project/OPS-0001-A3R-TRAMA-PROJECT-COR` |
 | Proyecto local | `D:\USER\ADOLFO\Projects\TRAMA-PROJECT` |
 | Loom | `D:\USER\ADOLFO\Projects\TRAMA-PROJECT\loom` |
 | Clon de código | `D:\USER\ADOLFO\Projects\TRAMA-PROJECT\repos\OPS-0001-A3R-TRAMA-PROJECT-COR` |
@@ -25,7 +25,7 @@
 | `go vet ./...` | Análisis estático (también `GOOS=windows go vet ./...`) |
 | `go test ./...` | Pruebas |
 | `go build ./...` | Compila todo |
-| `go build -ldflags "-X github.com/a-cubica-r/OPS-0001-A3R-TRAMA-PROJECT-COR/internal/version.Version=1.2.0-dev" -o trama ./cmd/trama` | Binario con versión |
+| `go build -ldflags "-X github.com/trama-project/OPS-0001-A3R-TRAMA-PROJECT-COR/internal/version.Version=1.2.1-dev" -o trama ./cmd/trama` | Binario con versión |
 | `gofmt -l .` | Lista archivos sin formato (debe salir vacío) |
 
 ## Proyecto local

@@ -2,9 +2,9 @@
 
 Herramienta de consola en **Go** que permite a un equipo compartir el conocimiento de sus agentes de IA (instrucciones, skills, comandos, subagentes, documentos, herramientas y servidores MCP) entre varios repositorios de un mismo proyecto, sin ensuciar esos repositorios. El conocimiento vive en un repositorio propio, el **loom**; cada repositorio de código solo recibe un pointer.
 
-Etapa: **1.2.0 implementada (2026-12-02), pendiente de publicar**; incluye los pendientes 1–12, 14 y 15 y la convención de versiones (ADR0003). M8 (servidores MCP) sigue aceptado con la validación real de JL_LOOM.
+Etapa: **1.2.1 implementada (2026-12-02), pendiente de publicar**. Incluye la mudanza a la organización `trama-project`, el registro de importaciones, `cmd-trama-normalize` integrado y los arreglos de reubicación/join.
 
-**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.5.0, aprobada). No está dentro del repositorio.
+**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.5.1, aprobada). No está dentro del repositorio.
 
 ## Stack
 - Go 1.27.x; solo la biblioteca estándar.
