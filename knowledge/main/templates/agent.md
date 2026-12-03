@@ -1,5 +1,5 @@
 ---
-name: <nombre-del-subagente>
+name: <agt-rol>
 description: Qué hace este agente y cuándo delegarle. Es el criterio con el que se elige.
 opencode:
   mode: subagent

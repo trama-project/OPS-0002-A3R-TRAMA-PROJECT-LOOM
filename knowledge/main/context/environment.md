@@ -25,7 +25,7 @@
 | `go vet ./...` | Análisis estático (también `GOOS=windows go vet ./...`) |
 | `go test ./...` | Pruebas |
 | `go build ./...` | Compila todo |
-| `go build -ldflags "-X github.com/a-cubica-r/OPS-0001-A3R-TRAMA-PROJECT-COR/internal/version.Version=1.1.0-dev" -o trama ./cmd/trama` | Binario con versión |
+| `go build -ldflags "-X github.com/a-cubica-r/OPS-0001-A3R-TRAMA-PROJECT-COR/internal/version.Version=1.2.0-dev" -o trama ./cmd/trama` | Binario con versión |
 | `gofmt -l .` | Lista archivos sin formato (debe salir vacío) |
 
 ## Proyecto local

@@ -1,5 +1,5 @@
 ---
-name: <nombre-del-comando>
+name: <cmd-verbo-objeto>
 description: Qué hace el comando
 ---
 <!-- agent: <subagente> -->
