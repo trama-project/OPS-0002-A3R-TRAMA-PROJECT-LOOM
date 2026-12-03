@@ -18,10 +18,12 @@
 | `internal/linkfs/` | Enlaces, copias de árbol y hashes |
 | `internal/driver/` | Drivers declarativos de Claude Code y OpenCode |
 | `internal/canonical/` | Comandos y subagentes canónicos en Markdown |
+| `internal/builtin/` | Comandos embebidos en el binario (`commands/cmd-trama-normalize.md`, `source: builtin`); un archivo del loom con el mismo nombre lo reemplaza |
+| `internal/ledger/` | Formato y operaciones del ledger de importaciones (`knowledge/main/context/imported/ledger.json`) |
 | `internal/materialize/` | Plan, aplicación y undo de materializaciones |
 | `internal/mcp/` | Formato canónico MCP, traducción y conversión desde `.mcp.json`/`opencode.json` |
 | `internal/migrate/` | Migraciones de formato y backups |
-| `internal/ops/` | Casos de uso: project, repo, agent, skill, knowledge, MCP, doctor |
+| `internal/ops/` | Casos de uso: project (new/join/link/builtins), repo, loom (pull/push/relocate), agent, skill, knowledge (import/imports/settle), MCP, migrate, doctor |
 | `internal/ui/` | Niveles, símbolos, tablas y progreso |
 | `internal/urlnorm/` | Normalización de URLs de git |
 | `internal/version/` | Versión inyectada con `-ldflags` |

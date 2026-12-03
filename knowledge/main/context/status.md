@@ -4,24 +4,32 @@
 
 ## En curso
 
-- **v1.2.1 implementada y pendiente de publicar.** Mudanza a `trama-project`, ledger de importaciones, `cmd-trama-normalize` integrado, `project :builtins`, `loom :relocate --from`, destino de `project :join` y marca. Falta commit, etiqueta, revisar el borrador y publicar (lo hace Adolfo).
+- **Pruebas de funcionamiento y desempeño** de Trama 1.2.1 en proyectos reales. No hay cambios de código planificados; lo que salga de las pruebas se anota abajo y ADR0003 decide qué versión le toca.
 
 ## Hecho
 
-- **v1.2.0 publicada.** Pendientes 1–12, 14 y 15: MCP `os`/`${TRAMA_LOOM}`/`W_MCP_VAR_CHARS`, `skill :update`, permisos de adaptadores, JSONC, reubicación, migración dry-run sin red, pruebas más rápidas y `.gitattributes`. SPEC 0.5.0 y ADR0003.
-- **v1.2.1 implementada (2026-12-02).** Módulo y URLs en `github.com/trama-project/...`; ledger `context/imported/ledger.json` con `knowledge :imports/:settle`; comando embebido `cmd-trama-normalize` con precedencia del loom y opt-out personal; `loom :relocate --from`; `project :join --dir` como carpeta padre con destino anunciado; logos en `documents/brand/` y `docs/assets/`. SPEC 0.5.1.
-- **v1.1.0 publicada.** M8 (servidores MCP) aceptado con la validación real de JL_LOOM (D-15); Posgrados queda para después.
-- **v1.0.0 y v1.0.1 publicadas.** Licencia MIT en 1.0.0.
-- Reorganización del loom y contexto en Go/Trama 1.x; ADR0003 fija la convención de versiones.
+- **v1.2.1 publicada e instalada (2026-12-02).** Módulo y URLs en `github.com/trama-project/...`; ledger `context/imported/ledger.json` con `knowledge :imports`/`:settle`; comando embebido `cmd-trama-normalize` (el loom puede reemplazarlo; opt-out personal con `project :builtins`); `loom :relocate --from`; `project :join` anuncia `<dir>/<nombre del loom.json>`; logo en `documents/brand/` y `docs/assets/`. SPEC 0.5.1.
+- **Mudanza a la organización `trama-project` (2026-12-02).** El loom se renombró a `OPS-0002-A3R-TRAMA-PROJECT-LOOM`. El proyecto local se rehízo con `project :join`; manifest y pointer se corrigieron con `repo :relocate` y `loom :relocate` (de ahí nació `--from`).
+- **v1.2.0 publicada.** Pendientes 1–12, 14 y 15 (MCP `os`, `${TRAMA_LOOM}`, `W_MCP_VAR_CHARS`, `skill :update`, permisos de adaptadores, JSONC, reubicación, migración dry-run sin red, pruebas más rápidas, `.gitattributes`), poda de materializaciones, `W_ADAPTER_INVALID`, docs en UTF-8. SPEC 0.5.0 y ADR0003. Se quitaron `cmd-git-assistant`, `cmd-make-commit` y `subagent_reviewer` del loom.
+- **v1.1.0 publicada.** M8 (servidores MCP) aceptado con la validación real de JL_LOOM (D-15).
+- **v1.0.0 y v1.0.1 publicadas.** M0–M7; licencia MIT.
 
-## Pendiente
+## Pendiente (no bloquea nada)
 
-- Publicar 1.2.1: commit, etiqueta `v1.2.1`, revisar el borrador y publicarlo (lo hace Adolfo).
-- Posgrados: las 3 bases quedan para después por decisión de Adolfo (D-15); no bloquean 1.2.1.
-- H-51: la app de Claude en modo Worktree usa `<repo>/.claude/worktrees/<nombre>` y no recibe materializaciones de Trama; pendiente.
-- #8 (OpenCode leyendo `.claude/skills/`): sin confirmar sin red; se mantiene la nota `skills.duplicate`.
+- Probar `/cmd-trama-normalize` con conocimiento importado de verdad (por ejemplo en JL_LOOM o en un repo con su propio `AGENTS.md`).
+- JL_LOOM, paso 7 de la validación M8 (prueba de secreto literal en `loom :push` y publicación del loom): nunca se reportó.
+- Posgrados: validar las 3 bases (Railway, Aiven, Northflank) como MCP del loom; diferido por Adolfo (D-15).
+- H-51: el modo Worktree de Claude usa `<repo>/.claude/worktrees/<nombre>` y no ve materializaciones; usar sesión normal.
+- #8: confirmar si OpenCode lee `.claude/skills/` (doble carga de skills con ambos drivers); se mantiene la nota `skills.duplicate` de doctor.
+- P-15: expansión de `${VAR}` en `headers` de MCP remotos en la app de escritorio de Claude, sin verificar.
+
+## Ideas para versiones futuras
+
+- Segregación en varios knowledge / vistas por repo.
+- Drivers nuevos además de Claude Code y OpenCode (`vx.N.x`).
+- Soporte del modo Worktree de Claude (H-51).
+- Orquestadores, consola propia, git avanzado, comportamiento tipo harness (`vN.x.x`).
 
 ## Bloqueos / preguntas abiertas
 
-- Ninguno abierto para 1.2.1.
-- P-15 (expansión de `${VAR}` en `headers` de MCP remotos en la app de escritorio) sigue sin verificar; no afecta la validación local de JL.
+- Ninguno.

@@ -11,6 +11,7 @@ Estos archivos **no se cargan siempre**: `AGENTS.md` los indexa y el agente lee 
 | `conventions.md` | Estilo de código, tests, git y nombres | Tú |
 | `environment.md` | Rutas, versiones, comandos y flujo de trabajo | Tú, al cambiar el entorno |
 | `status.md` | Hecho / en curso / pendiente / bloqueos | El agente al cerrar tareas; tú revisas |
+| `workflow.md` | Cómo se colabora (Claude, OpenCode, Adolfo), límites de seguridad, lecciones y cómo probar | Claude, cuando cambia la forma de trabajar |
 | `plans/` | Planes de trabajo (`PLN####-<slug>.md`) e instrucciones (`INS####-<slug>.md`) | Quien planifica; el ejecutor solo anota |
 | `decisions/` | Un ADR por decisión (`ADR####-<slug>.md`) | Tú o el agente con `cmd-create-new-adr` |
 | `changelog/` | Registro de cambios, un archivo por mes (`YYYY-MM.md`) | El agente al cerrar cada tarea |
@@ -31,7 +32,7 @@ Estos archivos **no se cargan siempre**: `AGENTS.md` los indexa y el agente lee 
 - **Planes:** `plans/<ID>-<slug>.md`. El ID es corto (`PLN0005`, `INS0001`); el slug va en minúsculas con guiones y describe el tema, sin `PLAN-01` ni prefijos. Ejemplos: `plans/PLN0005-m2-agentes-y-materializacion.md`, `plans/INS0001-prueba-de-humo.md`.
 - **Decisiones:** `decisions/ADR####-<slug>.md`. Ejemplo: `decisions/ADR0002-materializacion-por-driver.md`.
 - **Changelog:** `changelog/YYYY-MM.md`. Ejemplo: `changelog/2026-11.md`.
-- **Sin el prefijo ``** y sin nombres en mayúsculas con guiones bajos.
+- **Sin prefijos heredados de la instancia v0** (como `P-TRAMA-AGT`) y sin nombres en mayúsculas con guiones bajos.
 - Los enlaces entre archivos usan el nombre nuevo completo.
 
 ## Qué escribir
@@ -54,4 +55,5 @@ La especificación, la formulación, las guías y los spikes viven en `loom/docu
 - `documents/formulation/` — `FORMULACION.md` y `FORMULACION-MCP.md`.
 - `documents/guides/` — `MIGRATING-FROM-V0.md`.
 - `documents/spikes/` — resultados y guías de spikes.
+- `documents/brand/` — logo (SVG, SVG monocromo, JPG) y `gen5.py`, que lo genera.
 - `tools/spikes/m0/` — andamiaje ejecutable del spike M0.

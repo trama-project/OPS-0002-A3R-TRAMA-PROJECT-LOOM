@@ -8,9 +8,10 @@ Diferencial: loom compartido por git + repositorios de código limpios + context
 
 ## Estado
 
-- v1.0.0 publicada; v1.0.1 publicada.
-- **1.1.0 lista para publicar.** M8 (servidores MCP) se aceptó el 2026-12-02 con la validación real de JL_LOOM: Postgres local respondió por el MCP en Claude CLI y OpenCode.
-- Las 3 bases de Posgrados quedan para después por decisión de Adolfo (D-15) y no bloquean 1.1.0.
+- Publicadas: 1.0.0, 1.0.1, 1.1.0 (MCP), 1.2.0 (pendientes, reubicación, versiones) y **1.2.1** (organización `trama-project`, ledger, `cmd-trama-normalize`), entre el 2026-12-01 y el 2026-12-02.
+- Fase actual: pruebas de funcionamiento y desempeño en proyectos reales. Sin cambios de código planificados.
+- Éxito, según Adolfo: usarla en todos sus proyectos, que un equipo real comparta un loom y que alguien desconocido abra un issue o PR.
+- Recepción: colegas programadores la vieron como sobreingeniería ("¿por qué no dejar AGENTS.md en cada repo?"). El argumento a explicar mejor: un loom evita que N repos tengan copias desincronizadas del mismo conocimiento y permite ver varios repos a la vez.
 
 ## Vocabulario
 
@@ -26,13 +27,15 @@ Diferencial: loom compartido por git + repositorios de código limpios + context
 | Modo | `repo` (por defecto, dentro de un repo) o `project` (en la raíz del project) |
 | Materialización | Archivos que Trama escribe fuera de git para cada agente |
 | MCP | Servidor Model Context Protocol; el loom guarda definiciones, no valores |
+| Builtin | Comando embebido en el binario (`cmd-trama-normalize`); el loom puede reemplazarlo |
+| Ledger | `context/imported/ledger.json`: qué se importó y si ya se normalizó (`pending`/`settled`) |
 
 ## Flujo de trabajo
 
 Claude planifica y revisa; OpenCode ejecuta en T3 Code. El proyecto local está en `D:\USER\ADOLFO\Projects\TRAMA-PROJECT`; el loom, en `loom`; el clon de código, en `repos\OPS-0001-A3R-TRAMA-PROJECT-COR`.
 
-## Fuera de alcance de v1
+## Fuera de alcance (posibles versiones futuras)
 
-macOS; segregación en varios knowledge; un repo en varios looms; drivers distintos de Claude Code y OpenCode.
+macOS; segregación en varios knowledge (vistas por repo); un repo en varios looms; drivers distintos de Claude Code y OpenCode; soporte del modo Worktree de Claude (H-51). Encaje según ADR0003: nuevos drivers o tipos de skill = `vx.N.x`; orquestadores, consola propia, git avanzado o comportamiento tipo harness = `vN.x.x`.
 
 Detalle completo: `../../loom/documents/spec/SPEC.md`.

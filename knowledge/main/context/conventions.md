@@ -8,6 +8,6 @@
 - Git: el agente no hace commit ni push. Mensajes de commit sugeridos en inglés, imperativo, una línea.
 - **Versiones:** rige `ADR0003-convencion-de-versiones.md`. `vN.x.x` para cambios estructurales que afectan varios tópicos principales; `vx.N.x` para cambios puntuales de estructura (un flujo, un adaptador, una extensión); `vx.x.N` para arreglos, pruebas y pendientes pequeños. Los `format: N` son independientes de la versión y todo cambio de formato lleva su migración.
 - **Nombres de comandos y subagentes:** prefijo por tipo, en minúsculas con guiones: `cmd-<verbo>-<objeto>` para comandos y `agt-<rol>` para subagentes. Ejemplos: `cmd-analyze-project`, `cmd-create-new-adr`, `agt-reviewer`.
-- Contexto: planes `context/plans/<ID>-<slug>.md`, decisiones `context/decisions/ADR####-<slug>.md`, changelog `context/changelog/YYYY-MM.md`. Sin el prefijo ``; slug en minúsculas con guiones.
+- Contexto: planes `context/plans/<ID>-<slug>.md`, decisiones `context/decisions/ADR####-<slug>.md`, changelog `context/changelog/YYYY-MM.md`. Sin prefijos heredados de la instancia v0 (como `P-TRAMA-AGT`); slug en minúsculas con guiones.
 - Un dato, un lugar: los nombres y rutas van en `context/environment.md`; las reglas estructurales, en `context/architecture.md`.
 - Nada de secretos en el loom: solo nombres de variables y referencias `${NAME}`.

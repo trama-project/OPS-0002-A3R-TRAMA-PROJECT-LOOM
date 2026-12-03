@@ -1,0 +1,64 @@
+# Cómo se trabaja en Trama
+
+Lo que un agente nuevo necesita para colaborar sin repetir errores. Complementa `AGENTS.md` (reglas duras) y `status.md` (estado).
+
+## Roles
+
+| Quién | Hace | No hace |
+|---|---|---|
+| **Adolfo** | Decide el rumbo, la arquitectura y el alcance; aprueba planes; hace **todos** los commits, pushes, tags, releases y `trama loom :push`; ejecuta las pruebas manuales | No escribe el código (vibecoding: interviene en idea, flujo y arquitectura) |
+| **Claude** | Formula (método por rondas), escribe planes `PLN####`, ordena a OpenCode por T3 Code, revisa el resultado contra plan y SPEC, prepara mensaje de commit y pasos de publicación | No escribe código del producto; no hace commit ni push; ningún modelo de Claude genera código |
+| **OpenCode** | Ejecuta los planes: código, pruebas, docs, registro en el plan, changelog del loom, `status.md` y SPEC | No hace commit ni push del repo ni del loom; no usa red en pruebas |
+
+Modelo de OpenCode: DeepSeek V4.1 Flash; si falla, solo otro modelo chino (GLM-5.3).
+
+## Ciclo de una versión
+
+1. **Formulación** (si hay dudas de rumbo): rondas de 3–4 preguntas con opciones, registro vivo de decisiones `D-nn`, supuestos `S-nn`, hallazgos `H-nn` y preguntas `P-nn` (ver `documents/formulation/`).
+2. **Plan** en `context/plans/PLN####-<slug>.md`, dividido en tandas, con sección §6 de registro.
+3. **Ejecución:** OpenCode corre **todas las tandas sin parar** y entrega un resumen corto.
+4. **Revisión de Claude:** lee el resumen en T3 y comprueba en disco lo clave (archivos, codificación, greps). Si hay fallos, devuelve una lista numerada de arreglos y se repite.
+5. **Publicación** (Adolfo): ver `environment.md` → "Publicar una versión".
+6. Versión según `decisions/ADR0003-convencion-de-versiones.md`.
+
+Las revisiones automáticas se programan 2–3 minutos antes de lo que se estime; si OpenCode no ha terminado, se vuelve a mirar cada 2–5 minutos. Claude cuida su consumo de tokens: revisa y ordena, no ejecuta.
+
+## Límites de seguridad (siempre vigentes)
+
+- Tests solo en `t.TempDir()` con remotos bare locales inyectados por política; sin red.
+- Nada en el binario puede habilitar `file://`.
+- En repos de usuario Trama solo escribe a través de `guard`: pointer, commit acotado a ese archivo, push lock, nunca `--force`.
+- Nunca borrar lo que Trama no creó; nunca borrar recursivamente el destino de un enlace.
+- Trama nunca ejecuta skills, herramientas ni comandos MCP, ni lee o guarda credenciales. Única excepción: `W_MCP_VAR_CHARS` examina el valor de una variable en memoria y nunca lo imprime, guarda ni muestra su longitud.
+- `loom :push` rechaza secretos literales; las definiciones MCP solo usan referencias `${VAR}`.
+- No pegar credenciales en chats con agentes; si ocurrió, rotarlas.
+
+## Cómo escribir guías para Adolfo
+
+- Decir qué crear y dónde (repos, carpetas) y cómo abrir cada app en la ubicación correcta.
+- Etiquetar el shell de cada comando (**PowerShell** o **bash**/cmd); nunca mezclarlos sin marca.
+- **Las advertencias van primero**, antes de los pasos, nunca al final (lección: se borró `$env:TEMP\trama-m8` porque el aviso llegó tarde).
+- Pasos numerados, explícitos; pedir que pegue las salidas raras.
+
+## Lecciones aprendidas
+
+| Qué pasó | Regla que quedó |
+|---|---|
+| Pathspecs con glob en limpieza podían borrar otros archivos | `--literal-pathspecs` y restore si falla el commit |
+| `exit` dentro de `irm \| iex` cerraba la consola | El instalador lanza excepción; `exit 1` solo como archivo |
+| Escribir PATH con `[Environment]` expandía variables | Registro `ExpandString` + broadcast `WM_SETTINGCHANGE` |
+| Un `trama` viejo antes en el PATH | El instalador avisa |
+| OpenCode recortó `cmd-analyze-project` a 2,7 KB en una reorganización | Al mover conocimiento, comparar tamaños antes/después |
+| OpenCode 2.x (servicio en segundo plano) no veía variables nuevas | Reiniciar sesión/equipo tras crear variables (H-21) |
+| Un MCP local y el propio agente ven todo el entorno del usuario | Advertencia en el prompt de confianza (H-17/H-19) |
+| Docs en Windows-1252 se veían rotos en GitHub | Prueba `TestDocsAreValidUTF8`; todo en UTF-8 sin BOM |
+| `loom :relocate` abortaba si el origin ya era la URL nueva | `--from "<url-vieja>"` (1.2.1) |
+| `project :join --dir "."` creó una carpeta que el usuario no esperaba | `--dir` es la carpeta padre; el nombre sale de `loom.json` y se anuncia |
+| Referencias viejas en la UI de T3 Code fallaban | Buscar el elemento (`find`) antes de cada clic; nunca reutilizar refs |
+
+## Cómo probar Trama (fase actual)
+
+- Proyecto propio: `D:\USER\ADOLFO\Projects\TRAMA-PROJECT` (dogfooding).
+- Proyecto real con MCP: `D:\USER\ADOLFO\Projects\JL_LOOM` (loom `https://github.com/a-cubica-r/JL_LOOM.git`; repos `WRK-0001-JL_MULTISERVI_ERP-FND` y `WRK-0002-JL_MULTISERVI_ERP-BND`; MCP `mcp/jl-multiservi-db.json` con `${JLM_DB_*}`).
+- Ciclo típico de prueba: `project :join` o `:new` → `repo :add` → `agent :add` → `project :doctor` → abrir el agente dentro del repo (no en la raíz) → verificar que lee `AGENTS.md`/`CLAUDE.md`, comandos y MCP.
+- Importar conocimiento existente: `knowledge :import --dry-run` primero, luego sin `--dry-run`, y después `/cmd-trama-normalize` en el agente; revisar y `loom :push`.
