@@ -1,6 +1,6 @@
 # Trama — Specification
 
-> Status: **approved draft 0.5.1** (2026-12-02; version 1.2.1 implemented). Supersedes draft 0.1 (kept as `SPEC-0.1.md`).
+> Status: **approved draft 0.6.0** (2026-12-14; version 1.3.0 implemented). Supersedes draft 0.1 (kept as `SPEC-0.1.md`).
 > 0.2.1: M0 results applied (spikes S1-S3, ADR0001, ADR0002).
 > 0.2.2: M1-A decisions applied (error codes, value rules, URL form, Windows names, language origin).
 > 0.2.3: M1-B closed (git runner, repository protection, `project :new/:join`, `repo :add/:fetch/:remove/:list`, M1-B error and warning codes).
@@ -19,6 +19,7 @@
 > 0.4.3: M8 accepted by D-15 with the JL_LOOM validation (local Postgres in Claude CLI and OpenCode); the three Posgrados databases are deferred by Adolfo. OpenCode V2 writes `disabled` and snake_case oauth keys; the Windows doctor reminder includes the OpenCode service/restart and the security docs cover the agent reading the environment and special characters.
 > 0.5.0: version 1.2.0. MCP `os` filter and `${TRAMA_LOOM}`; doctor `W_MCP_VAR_CHARS` (the only exception to "presence only", value examined in memory only); `skill :update`; adapter `permission`/`permissions` with `W_ADAPTER_KEY_IGNORED` and `W_ADAPTER_INVALID`; `opencode.jsonc` import with `W_IMPORT_JSONC_INVALID`; `loom :relocate` (resumable through `pendingRelocation`, creates missing pointers) and `repo :relocate` with `W_RELOCATE_MISSING_CLONE`; stale materializations pruned by `project :link`/`loom :pull`; offline `project :migrate --dry-run`; versioning per ADR0003.
 > 0.5.1: version 1.2.1. Module path and URLs move to the `trama-project` organization; import ledger and `knowledge :imports/:settle`; embedded `cmd-trama-normalize` with `project :builtins` opt-out and loom precedence; `loom :relocate --from` for an origin that is already new; `project :join --dir` is the parent folder and the destination is announced before cloning; brand assets.
+> 0.6.0: version 1.3.0. Several knowledge layers: `main` is the base that always applies and `repos[].knowledge` adds one layer per repo; instructions, commands, subagents and MCP of the layer are added and win name clashes; skills and `expose` are the union. `loom.json` moves to format 2 and the canonical MCP files to format 2 without `repos` (moved to `knowledge/<k>/mcp/`). New `knowledge :new/:assign/:list/:remove`, `skill :enable/:disable --knowledge`, `knowledge :import --into`, the project-mode index `.trama/knowledge-index.md`, the doctor note `knowledge.shadowed` and `W_KNOWLEDGE_SKILLS_ALL`. Segregation controls what is loaded and materialized, not access.
 > Every rule here traces to a decision in `FORMULACION.md` (IDs such as D-24 are given in brackets).
 > Technical spikes of M0 are recorded in `documents/spikes/M0-RESULTADOS.md`.
 
@@ -54,7 +55,7 @@ The knowledge lives in its own git repository, the **loom**. Each code repositor
 |---|---|---|
 | **Project** | The whole local directory: `loom/`, `repos/`, `.trama/`, plus project-mode agent files. One per person. | No |
 | **Loom** | The shared central git repository of a project. Holds knowledge, skills, documents and tools. | Yes |
-| **Knowledge** | What agents see: instructions, context, commands, subagents and a skill selection. v1 has exactly one, `main`; the format supports many. | Yes (in loom) |
+| **Knowledge** | What agents see: instructions, context, commands, subagents and a skill selection. `main` is the base and a repo may add one layer (`knowledge/<k>/`). | Yes (in loom) |
 | **Skill** | A folder with `SKILL.md` (Agent Skills standard). Stored once in the loom's skill pool. | Yes (in loom) |
 | **Documents / Tools** | Project documentation / project tools. Trama **never executes** anything from `tools/`. | Yes (in loom) |
 | **Repo** | A code repository of the project. | Yes (owned by the user) |
@@ -78,6 +79,7 @@ cuentera/                          project root (NOT a git repository)
   .trama/
     state.json                     local state
     backup/                        backups taken before migrations
+    knowledge-index.md             project-mode index of the knowledge layers
   loom/                            clone of the loom
   repos/
     cuentera-api/                  clone of a code repo
@@ -93,7 +95,7 @@ cuentera-loom/
   .gitignore                       created by Trama (secrets, OS junk) [H-33]
   skills/<skill-id>/SKILL.md       skill pool
   knowledge/
-    main/
+    main/                          base knowledge (always applies)
       knowledge.json               knowledge descriptor
       AGENTS.md                    common instructions
       context/                     common context
@@ -107,6 +109,8 @@ cuentera-loom/
         claude/                    Claude-specific: CLAUDE.md, role, overrides
         opencode/                  OpenCode-specific: opencode.json, plugins/, role, overrides
       context/imported/<repo>/     content brought in by knowledge :import (§10)
+    backend/                       optional layer with the same layout; assigned by
+                                   repos[].knowledge and added on top of main
   documents/
   documents/brand/                   brand assets (not materialized automatically)
   tools/
@@ -133,10 +137,10 @@ Every Trama file carries an integer `format`. A Trama binary declares the highes
 
 ```json
 {
-  "format": 1,
+  "format": 2,
   "name": "cuentera",
   "repos": [
-    { "name": "cuentera-api", "url": "https://github.com/x/cuentera-api", "branch": "main", "knowledge": "main" },
+    { "name": "cuentera-api", "url": "https://github.com/x/cuentera-api", "branch": "main", "knowledge": "backend" },
     { "name": "cuentera-bot", "url": "https://github.com/x/cuentera-bot", "branch": "main", "knowledge": "main" }
   ],
   "skills": {
@@ -146,7 +150,7 @@ Every Trama file carries an integer `format`. A Trama binary declares the highes
 }
 ```
 
-- `repos[].knowledge` is always `"main"` in v1; present so segregation needs no migration [D-26].
+- `repos[].knowledge` is a single safe segment naming a knowledge layer (`main` is the base). It must exist as `knowledge/<k>/knowledge.json`; otherwise the manifest is `E_KNOWLEDGE_UNKNOWN`. A 1.x manifest (format 1) accepts only `main` and is migrated to format 2 by `project :migrate`; an old binary refuses it with `E_FORMAT_NEWER`.
 - No commit pinning [D-17]. No absolute paths [H-14].
 - One loom per repo in v1 [D-43].
 - Repo names and skill ids are single folder-safe segments: relative, no `.`/`..`, no separators, no Windows reserved names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, also with an extension), no trailing dot or space, and none of `< > " | ? *`. Skill paths and expose globs are relative and cannot escape their folder.
@@ -166,9 +170,9 @@ Every Trama file carries an integer `format`. A Trama binary declares the highes
 }
 ```
 
-- `skills`: `"*"` or a list of pool ids. The pool stores; the knowledge selects [D-31, D-42].
-- `agents`: agents the project supports [D-55].
-- `expose`: what a **repo-mode** agent sees beyond instructions and skills (globs relative to `documents/` and `tools/`) [D-57]. Project-mode agents see everything.
+- `skills`: `"*"` or a list of pool ids. The pool stores; the knowledge selects [D-31, D-42]. With layers, a destination gets the union of the selections; `"*"` in any layer selects the whole pool.
+- `agents`: agents the project supports [D-55]. Only `main` declares them.
+- `expose`: what a **repo-mode** agent sees beyond instructions and skills (globs relative to `documents/` and `tools/`) [D-57]. With layers, it is the union of both. Project-mode agents see everything.
 
 ### 4.3 Pointer `.trama-loomref.json`
 
@@ -423,11 +427,15 @@ Trama-Generated: true
 
 | Command | Behavior | Modifiers (default) |
 |---|---|---|
-| `knowledge :import "<source>"` | Discovers, plans and applies an import (see §10). `--dry-run` prints the plan without writing. | `--from repo\|path` (**repo**) · `--as knowledge\|documents\|tools` (**knowledge**, path only) · `--clean ask\|yes\|no` (**ask**, repo only) · `--dry-run` (off) |
+| `knowledge :new "<k>"` | Creates `knowledge/<k>/` with a `knowledge.json` (`skills: []`, empty `expose`), the standard folders and their `.gitkeep`. `<k>` is a safe segment; `main` is `E_KNOWLEDGE_RESERVED`; an existing layer is `E_KNOWLEDGE_EXISTS`. | — |
+| `knowledge :assign --to "<k>" "<repo>"` | Changes `repos[].knowledge` and re-materializes the agents. `--to main` removes the assignment. A missing layer is `E_KNOWLEDGE_UNKNOWN`. | `--to "<k>"` (required) |
+| `knowledge :list` | Table of knowledge, assigned repositories, selected skills, commands and MCP servers. | — |
+| `knowledge :remove "<k>"` | Only a layer without assigned repositories (`E_KNOWLEDGE_IN_USE`). Lists its files and asks for confirmation; `main` is `E_KNOWLEDGE_RESERVED`. | — |
+| `knowledge :import "<source>"` | Discovers, plans and applies an import (see §10). `--dry-run` prints the plan without writing. | `--from repo\|path` (**repo**) · `--as knowledge\|documents\|tools` (**knowledge**, path only) · `--clean ask\|yes\|no` (**ask**, repo only) · `--into "<k>"` (**main**) · `--dry-run` (off) |
 | `knowledge :imports` | Lists the pending ledger entries (path, kind, source, date, status and whether the file is unchanged, changed or missing). `--all` includes settled entries. | `--all` (off) |
 | `knowledge :settle "<path>"` | Marks one ledger entry settled; a missing file can be settled too. It never deletes anything. | `--all` (marks every pending entry) |
 
-Future (segregation): `knowledge :new`, `knowledge :assign --to "<k>" "<repo>"`, `skill :enable --knowledge "<k>" "<id>"`.
+`skill :add "<origin>"` and `skill :enable/:disable` accept `--knowledge "<k>"` (**main**).
 
 ### 6.7 config (global; works outside a project)
 
@@ -457,8 +465,18 @@ Future (segregation): `knowledge :new`, `knowledge :assign --to "<k>" "<repo>"`,
 
 | Mode | Agent opened at | Sees | Typical use |
 |---|---|---|---|
-| **repo** (default) | `repos/<repo>/` | That repo + instructions + skills + `expose` selection | Coding (e.g. OpenCode) |
-| **project** | project root (not a git repo, nothing gets polluted) | Everything | Planning and architecture (e.g. Claude) |
+| **repo** (default) | `repos/<repo>/` | That repo + instructions + skills + `expose` selection of `main` and the repo's layer | Coding (e.g. OpenCode) |
+| **project** | project root (not a git repo, nothing gets polluted) | Everything, plus `.trama/knowledge-index.md` when other layers exist | Planning and architecture (e.g. Claude) |
+
+**Knowledge layers.** `main` is the base that always applies; `repos[].knowledge` adds one layer on top for that repo (K-01, K-02). In repo mode the order is `main` and then the layer:
+
+- **Instructions:** `main/AGENTS.md`, `main/adapters/<a>/*.md`, `<k>/AGENTS.md`, `<k>/adapters/<a>/*.md` and the union of `expose`.
+- **Commands, subagents and MCP:** the union; when a name exists in both, the layer wins and `project :doctor` reports `knowledge.shadowed` (a note, never a warning).
+- **Skills and `expose`:** the union of both selections. `"*"` in `main` still means the whole pool, so real segregation needs an explicit list in `main`; doctor warns `W_KNOWLEDGE_SKILLS_ALL` when other layers exist.
+- **Adapter permissions** (`opencode.json`, `settings.json`): merged by key, the layer wins.
+- **Project mode (K-03):** only `main` is loaded, plus `.trama/knowledge-index.md` (one row per layer: name, assigned repos, path and counts) when there is more than one layer. The index is local, never in the loom or a repo, is recorded in `state.materialized` and is regenerated by `project :link`, `loom :pull` and the `knowledge` commands.
+
+**Segregation is not access control.** It decides what an agent loads and what Trama materializes; it is not a security boundary. A repo-mode agent can still read any file of the loom by relative path, and `tools/` is data.
 
 ### 7.2 Drivers
 
@@ -561,13 +579,13 @@ global configuration.
 
 ## 9. Versioning and migrations [D-15, D-44]
 
-- Each file type has its own `format` integer and its own registry of numbered migrations (`0001-description`), ordered and idempotent; they are the only place version-specific code lives. In v1 the production registries are **empty** (every type is at format 1); the full machinery is exercised with an injected test registry.
+- Each file type has its own `format` integer and its own registry of numbered migrations (`0001-description`), ordered and idempotent; they are the only place version-specific code lives. In 1.3 the manifest registry has `0001` (1→2: only the format number and a default `"knowledge": "main"`), the MCP registry has `0001` (1→2: removes `repos`, which is `E_MIGRATION_MCP_REPOS` when it names concrete repositories) and the other types stay at format 1; the full machinery is also exercised with an injected test registry.
 - The tool version follows ADR0003: `vN.x.x` for structural changes, `vx.N.x` for focused structural changes and `vx.x.N` for fixes. The `format` integers are independent of the tool version and every format change ships its migration.
 - A migration goes from N to N+1 and must leave `format` exactly at N+1. A gap is `E_MIGRATE_MISSING`; a step that does not advance the format is `E_MIGRATE_BROKEN`.
 - **Detection:** `project :status`, `:doctor`, `repo :list`, `agent :list` and `repo :check` report pending files and keep working. Writing commands (`repo :*`, `agent :*`, `project :link/:unlink`, `loom :push`) refuse with `E_MIGRATE_PENDING` and list the files; `loom :pull` is the exception because it is the path that receives a migrated loom. It still validates the remote formats before touching the tree.
 - **Newer format than supported** (e.g. an old Trama pulling a migrated loom): stop without touching anything and explain how to update Trama (`E_FORMAT_NEWER`). `project :status` and `:doctor` also fail for a newer project file; a newer global config is ignored like any unreadable config.
 - **`project :migrate` [P-28]:** require a clean loom (`E_LOOM_DIRTY`), fetch its origin and refuse if the remote has commits that are not local (`E_LOOM_BEHIND`): pull first, because another member may already have migrated. Two members therefore never migrate over different bases, and migrations are deterministic, so the same base yields the same content.
-- **Backup:** before writing, `.trama/backup/<AAAAMMDD-HHMMSS>/` holds `state.json`, `loom.json`, `knowledge.json`, `pointers/<repo>.json` and a `manifest.json` describing the sources. The five most recent own backups are kept; an older folder is deleted only when its name matches the stamp and it carries a readable Trama backup manifest. Foreign folders are never touched.
+- **Backup:** before writing, `.trama/backup/<AAAAMMDD-HHMMSS>/` holds `state.json`, `loom.json`, the `knowledge.json` of `main`, the `knowledge.json` of every layer, every `knowledge/<k>/mcp/*.json`, `pointers/<repo>.json` and a `manifest.json` describing the sources. The five most recent own backups are kept; an older folder is deleted only when its name matches the stamp and it carries a readable Trama backup manifest. Foreign folders are never touched.
 - **Order and atomicity:** migrate every file in memory first; any error (`E_MIGRATE_MISSING`, `E_MIGRATE_BROKEN`, invalid output) leaves everything untouched. Write state, manifest and knowledge atomically; write pointers through `internal/guard` with a scoped commit `chore(trama): migrate loom pointer` + `Trama-Generated: true`, pushing under the lock (§8.3). If a write or commit fails, restore the backup and report `E_MIGRATE_FAILED` with the backup path.
 - **Afterwards:** re-materialize the active agents (same rules as `project :link`, never cloning) and remind the user to publish the migrated loom with `loom :push`. `--dry-run` prints the plan (file, N→M) with no backup and no writes.
 - **Config:** migrated in memory when loaded and written migrated only when a command saves it (`config :lang`), which first writes `config.json.bak`. It never blocks a command.
@@ -577,7 +595,9 @@ global configuration.
 
 ## 10. Import [D-52]
 
-`trama knowledge :import [--from repo|path] [--as knowledge|documents|tools] [--clean ask|yes|no] [--dry-run] "<source>"`
+`trama knowledge :import [--from repo|path] [--as knowledge|documents|tools] [--clean ask|yes|no] [--into "<k>"] [--dry-run] "<source>"`
+
+With `--into`, a knowledge import lands in `knowledge/<k>/` (default `main`); `--as documents|tools` only accepts `main`. The import ledger always lives in `main` and records the full path (§4.6).
 
 The operation is **discover → plan → apply**. Discovery and planning never write; they produce one entry per file with an action `copy`, `skill`, `skip-identical`, `conflict` or `excluded`. `--dry-run` prints that table and exits 0. Import requires a project without pending migrations (`E_MIGRATE_PENDING`).
 
@@ -654,6 +674,7 @@ The operation is **discover → plan → apply**. Discovery and planning never w
 | **M8 - MCP servers (1.1)** ✅ accepted (2026-12-02, D-15) | Canonical `knowledge/main/mcp/<name>.json`, strict validation with references only, translation to Claude `.mcp.json` and OpenCode `opencode.json` (V1/V2), per-repo selection and personal opt-out, trust for local servers by hash, import of `.mcp.json`/`opencode.json` with secret conversion, `loom :push` secret check, `project :doctor` variable and executable checks, `mcp :list/:disable/:enable`, and English/Spanish `mcp.md`. Accepted with the JL_LOOM real validation (local Postgres in Claude CLI and OpenCode); the three Posgrados databases are deferred by Adolfo's decision. |
 | **M9 - Release 1.2** ✅ (2026-12-02) | Pending items 1-12, 14 and 15: MCP `os` filter and `${TRAMA_LOOM}`; doctor `W_MCP_VAR_CHARS`; `skill :update`; adapter `permission`/`permissions`; `opencode.jsonc` import; `loom :relocate` and `repo :relocate`; offline `project :migrate --dry-run`; faster Windows tests and `.gitattributes`; docs, SPEC 0.5.0 and ADR0003. |
 | **M10 - Release 1.2.1** ✅ (2026-12-02) | Module path and URLs move to `trama-project`; import ledger with `knowledge :imports/:settle`; embedded `cmd-trama-normalize` and `project :builtins`; `loom :relocate --from`; `project :join` parent-folder wording and destination message; brand assets. |
+| **M11 - Release 1.3.0** ✅ (2026-12-14) | Knowledge layers: `main` base plus one layer per repo, `loom.json` format 2 with its migration, canonical MCP format 2 without `repos`, project-mode index, `knowledge :new/:assign/:list/:remove`, `skill :enable/:disable --knowledge`, `knowledge :import --into`, doctor `knowledge.shadowed` and `W_KNOWLEDGE_SKILLS_ALL`. |
 
 > **M1 closed (2026-11-29).** M1-A delivered the grammar, formats, store, migration engine, project location, configuration and i18n. M1-B delivered the git runner, repository protection (pointer, scoped commit, push lock, integrity check) and `project :new`/`:join` plus `repo :add`/`:fetch`/`:remove`/`:list`, with the M1-B error and warning codes. Everything Trama writes in a code repository goes through `internal/guard`; no command touches user files or other branches. Integration tests use local bare remotes through an injected policy and run on Ubuntu and Windows in CI; no test uses the network.
 >
@@ -696,11 +717,11 @@ The loom defines the **team's** MCP servers for the project, and every member's 
 
 ### 17.2 Canonical format [M-D05, M-D11]
 
-One file per server: `knowledge/main/mcp/<name>.json`, `<name>` a safe segment.
+One file per server: `knowledge/<k>/mcp/<name>.json`, `<name>` a safe segment. A file in `knowledge/main/mcp/` reaches every repo; a file in `knowledge/<k>/mcp/` reaches only the repos whose `repos[].knowledge` is `<k>` (K-05). Project mode receives only `main`.
 
 ```json
 {
-  "format": 1,
+  "format": 2,
   "type": "local",
   "command": "npx",
   "args": ["-y", "@hovecapital/read-only-postgres-mcp-server"],
@@ -708,14 +729,13 @@ One file per server: `knowledge/main/mcp/<name>.json`, `<name>` a safe segment.
     "DB_HOST": "${JLM_DB_DB_HOST}",
     "DB_PASSWORD": "${JLM_DB_DB_PASSWORD}"
   },
-  "repos": ["*"],
   "claude": {},
   "opencode": {}
 }
 ```
 
 - `type`: `local` (requires `command`, optional `args`, `env`) or `remote` (requires `url`, optional `headers`).
-- `repos`: names from `loom.json`, or `["*"]` (default). A name that is not in the manifest is `W_MCP_UNKNOWN_REPO`; `repo :remove` warns when a definition names the removed repo.
+- `repos` was **removed in format 2**: the folder is the selection. `project :migrate` 1→2 drops a missing or `["*"]` filter; a concrete list stops with `E_MIGRATION_MCP_REPOS` and asks to create a layer and move the file. Until it is migrated, a format-1 file with a missing or `["*"]` filter is still read (the field is discarded); a format-1 file with a concrete list is not materialized and produces `W_MCP_MIGRATION_PENDING` naming the server.
 - `os`: optional list of `windows` and/or `linux`; omitted means every system. An unknown value (or a duplicate) makes the definition invalid. A server whose filter does not include the current system is not materialized; `mcp :list` shows the column and the filter is not part of the trust hash.
 - `${TRAMA_LOOM}`: reserved reference allowed only in `command` and `args`; it resolves to the absolute loom path with native separators at materialization. It is invalid in `env`, `headers`, `url` and `oauth`. The trust hash uses the unresolved text and the trust prompt shows the resolved command; OpenCode writes it resolved, like Claude. `loom :push` accepts it because it is not a literal secret.
 - `claude` / `opencode`: per-agent overrides. They are restricted, never free-form: `claude` accepts only `timeout`; `opencode` accepts only `timeout`, `enabled`/`disabled` and `oauth` (`enabled` and `disabled` are booleans and cannot be used together). `oauth` is `false`, `{}` or an object whose string values are all `${NAME}` references, except `scope`, which may be literal. Any other key or value — including `command`, `args`, `env`, `environment`, `url`, `headers` and `type` — makes the definition invalid (`W_MCP_INVALID`), so an override can never change the command that is trusted, its arguments, its environment or its URL.
@@ -742,9 +762,9 @@ Generated files follow §7.6 and §8: recorded in state with a hash, excluded fr
 
 ### 17.4 Selection and personal opt-out [M-D04, M-D06]
 
-A server reaches a repo when `repos` contains that repo or `"*"`, the agent is active, the member has not disabled it, and (for `local`) the member trusts it (§17.6). In project mode every server is materialized at the project root under the same rules.
+A server reaches a repo when it lives in `knowledge/main/mcp/` or in that repo's layer, the agent is active, the member has not disabled it, and (for `local`) the member trusts it (§17.6). When a name exists in both `main` and the layer, the layer wins. In project mode only the `main` servers are materialized at the project root under the same rules.
 
-- `mcp :list`: table of name, type, repos, command or URL, references, trusted (local), disabled, and the agents where it is materialized.
+- `mcp :list`: table of name, layer, type, effective repos, command or URL, references, trusted (local), disabled, and the agents where it is materialized.
 - `mcp :disable "<name>"` / `mcp :enable "<name>"`: personal opt-out stored in `.trama/state.json` (never in the loom), followed by re-materialization.
 
 ### 17.5 Conflicts [M-D07]
@@ -770,12 +790,12 @@ The first time a `local` server would be materialized on a member's machine, Tra
 | Code | Kind | Meaning |
 |---|---|---|
 | `W_MCP_INVALID` | warning | an MCP definition is invalid and was skipped (`{name}`, `{reason}`) |
+| `W_MCP_MIGRATION_PENDING` | warning | a format-1 definition with a concrete `repos` list was not materialized; create a layer, move the file and run `project :migrate` (`{name}`) |
 | `W_MCP_UNTRUSTED` | warning | a local server was not materialized because it is not trusted on this machine (`{names}`) |
-| `W_MCP_UNKNOWN_REPO` | warning | `repos` names a repo that is not in the manifest (`{name}`, `{repo}`) |
+| `E_MIGRATION_MCP_REPOS` | error | a format-1 MCP definition names concrete repos (`{name}`, `{repos}`); create a layer, move the file and migrate again |
 | `W_MCP_VAR_MISSING` | warning (doctor) | a referenced variable is not defined (`{name}`, `{var}`) |
 | `W_MCP_VAR_CHARS` | warning (doctor) | a referenced variable of a server that reaches OpenCode contains `$`, `{`, `}` or `%` (`{name}`, `{var}`); the value is examined in memory and discarded |
 | `W_MCP_EXE_MISSING` | warning (doctor) | the local executable is not in `PATH` (`{name}`, `{command}`) |
-| `W_MCP_REPO_REFERENCED` | warning | `repo :remove` removed a repo an MCP definition still names (`{name}`, `{repo}`) |
 | `E_MCP_UNKNOWN` | error (1) | `mcp :enable/:disable` names a server that does not exist (`{name}`) |
 
 ### 17.10 Spike and success criterion [M-D12, M-S03]
