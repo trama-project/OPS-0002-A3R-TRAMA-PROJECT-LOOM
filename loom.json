@@ -1,12 +1,12 @@
 {
-  "format": 1,
+  "format": 2,
   "name": "TRAMA-PROJECT",
   "repos": [
     {
-      "name": "OPS-0001-A3R-TRAMA-PROJECT-COR",
-      "url": "https://github.com/trama-project/OPS-0001-A3R-TRAMA-PROJECT-COR.git",
       "branch": "main",
-      "knowledge": "main"
+      "knowledge": "main",
+      "name": "OPS-0001-A3R-TRAMA-PROJECT-COR",
+      "url": "https://github.com/trama-project/OPS-0001-A3R-TRAMA-PROJECT-COR.git"
     }
   ],
   "skills": {}
