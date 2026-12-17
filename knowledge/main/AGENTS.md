@@ -2,9 +2,9 @@
 
 Herramienta de consola en **Go** que permite a un equipo compartir el conocimiento de sus agentes de IA (instrucciones, skills, comandos, subagentes, documentos, herramientas y servidores MCP) entre varios repositorios de un mismo proyecto, sin ensuciar esos repositorios. El conocimiento vive en un repositorio propio, el **loom**; cada repositorio de código solo recibe un pointer.
 
-Etapa: **1.3.0 implementada (2026-12-14), pendiente de publicar** (PLN0015: capas de conocimiento). Fase actual: **validación real**; el código está cerrado y verde. Estado al día en `../../loom/knowledge/main/context/status.md`; cómo se trabaja y lo aprendido en `../../loom/knowledge/main/context/workflow.md`.
+Etapa: **1.4.0 implementada (2026-12-17), pendiente de publicar** (PLN0017: marcador `{{loom-absolute-path}}`, copias regeneradas y builtin ADR). Fase actual: **validación real**; el código está cerrado y verde. Estado al día en `../../loom/knowledge/main/context/status.md`; cómo se trabaja y lo aprendido en `../../loom/knowledge/main/context/workflow.md`.
 
-**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.6.0, aprobada). No está dentro del repositorio.
+**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.7.0, aprobada). No está dentro del repositorio.
 
 ## Stack
 - Go 1.27.x; solo la biblioteca estándar.
