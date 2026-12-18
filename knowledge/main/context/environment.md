@@ -10,7 +10,7 @@
 | Proyecto local | `D:\USER\ADOLFO\Projects\TRAMA-PROJECT` (rehecho el 2026-12-02 con `trama project :join`) |
 | Loom local | `D:\USER\ADOLFO\Projects\TRAMA-PROJECT\loom` |
 | Clon de código | `D:\USER\ADOLFO\Projects\TRAMA-PROJECT\repos\OPS-0001-A3R-TRAMA-PROJECT-COR` |
-| Versión publicada e instalada | Publicada e instalada localmente: 1.6.0 (a75fe5b, 2026-12-18). 1.6.1 implementada, pendiente de publicar |
+| Versión publicada e instalada | Publicada: 1.6.1 (tag `v1.6.1` en `3f32d28`, 2026-12-18). Instalada localmente: 1.6.0 (a75fe5b, 2026-12-18). 1.6.2 implementada, pendiente de publicar |
 | Agentes activos (modo `repo`) | Claude Code 2.1.268 y OpenCode 2.4.3 |
 | Go instalado | 1.27.4 |
 | Sistemas soportados | Linux, Windows 10/11 (amd64 y arm64) |
@@ -18,7 +18,7 @@
 | Ejecución de código | OpenCode desde T3 Code (app local en `http://localhost:3773`, proyecto `TRAMA-PROJECT`), modelo DeepSeek V4.1 Flash (respaldo GLM-5.3) |
 | Config global de la herramienta | `%APPDATA%\trama\` o `${XDG_CONFIG_HOME:-~/.config}/trama/` |
 | Variable de idioma | `TRAMA_LANG` |
-| Especificación | `../../loom/documents/spec/SPEC.md` (0.9.1) |
+| Especificación | `../../loom/documents/spec/SPEC.md` (0.9.2) |
 | Logo | `../../loom/documents/brand/` (copia de los SVG en `docs/assets/` del repo) |
 
 ## Instalar y actualizar
@@ -37,7 +37,7 @@ El instalador verifica SHA-256 y agrega Trama al PATH del usuario en Windows. Ad
 | `go vet ./...` | Análisis estático (también `GOOS=windows go vet ./...`) |
 | `go test ./...` | Pruebas; el CI de Windows usa `-short` |
 | `go build ./...` | Compila todo |
-| `go build -ldflags "-X github.com/trama-project/OPS-0001-A3R-TRAMA-PROJECT-COR/internal/version.Version=1.6.1-dev" -o trama ./cmd/trama` | Binario con versión |
+| `go build -ldflags "-X github.com/trama-project/OPS-0001-A3R-TRAMA-PROJECT-COR/internal/version.Version=1.6.2-dev" -o trama ./cmd/trama` | Binario con versión |
 | `gofmt -l .` | Lista archivos sin formato (debe salir vacío) |
 
 ## Publicar una versión (lo hace Adolfo)

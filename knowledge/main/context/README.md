@@ -22,8 +22,8 @@ Estos archivos **no se cargan siempre**: `AGENTS.md` los indexa y el agente lee 
 |---|---|
 | `commands/` | Comandos canónicos (Markdown con `name`, `description` y overrides `claude:`/`opencode:`) |
 | `agents/` | Subagentes canónicos |
-| `adapters/claude/` | Instrucciones específicas de Claude (se cargan desde el `CLAUDE.md` materializado) |
-| `adapters/opencode/` | Instrucciones específicas de OpenCode (se cargan desde el `opencode.json` materializado) |
+| `adapters/claude/` | Instrucciones específicas de Claude; se cargan todos los `.md` desde el `CLAUDE.md` materializado salvo `README.md` (cualquier mayúscula), que es documentación |
+| `adapters/opencode/` | Instrucciones específicas de OpenCode; se cargan todos los `.md` desde el `opencode.json` materializado salvo `README.md` (cualquier mayúscula), que es documentación |
 | `mcp/` | Definiciones canónicas de servidores MCP (vacío en este loom) |
 | `templates/` | Plantillas para crear comandos, agentes, ADR y skills; ningún agente las carga |
 

@@ -1,6 +1,6 @@
 # ADR0005: Importar adaptadores legacy a la capa y segregar skills
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-18
 
 ## Contexto

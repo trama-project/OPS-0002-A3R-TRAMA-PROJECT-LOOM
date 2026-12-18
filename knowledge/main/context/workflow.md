@@ -57,10 +57,12 @@ Las revisiones automáticas se programan 2–3 minutos antes de lo que se estime
 | Referencias viejas en la UI de T3 Code fallaban | Buscar el elemento (`find`) antes de cada clic; nunca reutilizar refs |
 | PowerShell 5.1 lanzado desde PowerShell 7 por otro proceso hereda su `PSModulePath` y pierde `Get-FileHash` (función de `Microsoft.PowerShell.Utility`) | En `install.ps1` calcular SHA-256 con .NET (`SHA256.Create()` + `FileStream`, cerrar ambos en `finally`), no con funciones de módulos que puedan quedar sombreados; probar 5.1 con un `Microsoft.PowerShell.Utility` simulado al inicio de `PSModulePath` y no limpiar `PSModulePath` en las pruebas |
 | La ayuda y el builtin citaban `--json` después del sujeto y la ayuda mostraba booleanos que no aceptaban valor separado | Los comandos escritos en ayuda, docs y builtins se validan con una prueba contra la gramática; los booleanos aceptan `--flag`, `--flag=true|false` y `--flag true|false` |
+| Lo que se carga en el prompt y lo que documenta una carpeta llevan nombres distintos; `README.md` nunca se carga | Los archivos de agente que sí se cargan usan un nombre explícito (en el loom de Trama, `adapters/<agente>/instructions.md`); `README.md` (cualquier mayúscula) en `adapters/`, `commands/` y `agents/` es documentación y se omite. Un `README.md` de `documents/` elegido en `expose` sí se carga |
 
 ## Cómo probar Trama (fase actual)
 
 - Proyecto propio: `D:\USER\ADOLFO\Projects\TRAMA-PROJECT` (dogfooding).
-- Proyecto real con MCP: `D:\USER\ADOLFO\Projects\JL_LOOM` (loom `https://github.com/a-cubica-r/JL_LOOM.git`; repos `WRK-0001-JL_MULTISERVI_ERP-FND` y `WRK-0002-JL_MULTISERVI_ERP-BND`; MCP `mcp/jl-multiservi-db.json` con `${JLM_DB_*}`).
+- Pruebas automáticas: `go test ./...` en `repos/OPS-0001-A3R-TRAMA-PROJECT-COR`; usan `t.TempDir()` y remotos bare locales inyectados por política, sin red.
 - Ciclo típico de prueba: `project :join` o `:new` → `repo :add` → `agent :add` → `project :doctor` → abrir el agente dentro del repo (no en la raíz) → verificar que lee `AGENTS.md`/`CLAUDE.md`, comandos y MCP.
-- Importar conocimiento existente: `knowledge :import --dry-run` primero, luego sin `--dry-run`, y después `/cmd-trama-normalize` en el agente; revisar y `loom :push`.
+- Importar conocimiento existente: `knowledge :import --dry-run` primero, luego sin `--dry-run`, y después `/cmd-trama-normalize` en el agente; revisar y `loom :push`. Para adoptar un proyecto existente, seguir `docs/{en,es}/adopting-existing-projects.md` del repo.
+- Prueba manual con MCP: crear un proyecto temporal con `project :new` y un remoto bare local, añadir un servidor MCP de prueba y comprobar `mcp :list`, `project :doctor` y la materialización en el agente; nunca usar proyectos descartados ni credenciales reales.
