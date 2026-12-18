@@ -55,7 +55,10 @@ The first v0.0.0 knowledge maps structurally into `knowledge/main/`:
 
 - `AGENTS.md`, `context/`, `commands/`, `agents/`, `templates/`, `adapters/claude/`, `adapters/opencode/`
 - `skills/<id>/` goes to the pool
-- legacy `adapters/claude/CLAUDE.md` and `adapters/opencode/opencode.json` stay under `context/imported/`
+- MCP servers in `.mcp.json`, `opencode.json`, `opencode.jsonc` and, in a v0.0.0 source, in `adapters/opencode/opencode.json`, `adapters/opencode/opencode.jsonc` and `adapters/claude/.mcp.json` go to `knowledge/<layer>/mcp/`
+- `permission` from `adapters/opencode/opencode.json` goes to `knowledge/<layer>/adapters/opencode/opencode.json` with its rule order preserved and warns `W_IMPORT_PERMISSIONS`; other keys of that file (without `mcp`, `permission` or `$schema`) stay under `context/imported/` with `W_IMPORT_LEGACY_ADAPTER`
+- legacy `adapters/claude/CLAUDE.md` stays under `context/imported/`
+- identical MCP servers or permissions are skipped; different ones become conflicts under `context/imported/` with `-2`, `-3`… for repeated MCP conflicts
 
 ```powershell
 trama knowledge :import --from path "C:\old\AGT\knowledge-core"
@@ -69,7 +72,14 @@ Any later knowledge folder cannot overwrite the first one: identical files are
 skipped and different ones go to
 `loom/knowledge/main/context/imported/<folder>/`. If a previous import already
 created that folder, Trama stops with `E_IMPORT_EXISTS`; remove or rename it
-before importing the next knowledge.
+before importing the next knowledge. No temporary folders or manual permission
+copies are needed: the legacy `adapters/opencode/opencode.json` is translated to
+the layer in one import. Unreadable `opencode.json` files are omitted with
+`W_MCP_INVALID` and never copied.
+
+If you create layers and keep `"skills": ["*"]` in `main`, preview replacing it
+with `trama skill :segregate --dry-run`, review the new `main` list and the
+skills each repository stops receiving, then run `trama skill :segregate`.
 
 ## 4. Bring documents and tools
 

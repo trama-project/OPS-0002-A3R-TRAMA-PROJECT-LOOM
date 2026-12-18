@@ -2,9 +2,9 @@
 
 Herramienta de consola en **Go** que permite a un equipo compartir el conocimiento de sus agentes de IA (instrucciones, skills, comandos, subagentes, documentos, herramientas y servidores MCP) entre varios repositorios de un mismo proyecto, sin ensuciar esos repositorios. El conocimiento vive en un repositorio propio, el **loom**; cada repositorio de código solo recibe un pointer.
 
-Etapa: **1.6.2 implementada (2026-12-18), pendiente de publicar** (PLN0023: `README.md` de `adapters/` no se carga y el loom usa `instructions.md`; `E_AGENT_ACTIVE` con modo actual y remedio; `--json` con listas vacías `[]` y `warnings` siempre presentes; `--into`/`--knowledge` en modo JSON; guía de adopción). Incluye 1.6.1 publicada (`v1.6.1` en 3f32d28) y 1.6.0/PLN0021 ya publicada e instalada el 2026-12-18 en a75fe5b, 1.5.2/PLN0020 y 1.5.1/PLN0019. Fase actual: **validación real**; el código está cerrado y verde. Estado al día en `../../loom/knowledge/main/context/status.md`; cómo se trabaja y lo aprendido en `../../loom/knowledge/main/context/workflow.md`.
+Etapa: **1.7.0 implementada (2026-12-18), pendiente de publicar** (PLN0024: `knowledge :import --from path` de una instancia v0.0.0 lee los MCP de sus adaptadores y escribe `permission` en la capa con el orden de reglas conservado; duplicados de MCP en forma canónica; `opencode.json` ilegible se omite con `W_MCP_INVALID`; `skill :segregate` con `--dry-run` y avisos `W_KNOWLEDGE_SKILLS_ALL`/`W_KNOWLEDGE_LAYER_SKILLS_ALL`). Incluye 1.6.2 publicada (`v1.6.2` en ea84e6b), 1.6.1 publicada (`v1.6.1` en 3f32d28) y 1.6.0/PLN0021 ya publicada. Fase actual: **validación real**; el código está cerrado y verde. Estado al día en `../../loom/knowledge/main/context/status.md`; cómo se trabaja y lo aprendido en `../../loom/knowledge/main/context/workflow.md`.
 
-**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.9.2, aprobada). No está dentro del repositorio.
+**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.10.0, aprobada). No está dentro del repositorio.
 
 ## Stack
 - Go 1.27.x; solo la biblioteca estándar.

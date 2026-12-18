@@ -24,7 +24,7 @@
 | `internal/materialize/` | Plan, aplicación y undo de materializaciones |
 | `internal/mcp/` | Formato canónico MCP, traducción y conversión desde `.mcp.json`/`opencode.json` |
 | `internal/migrate/` | Migraciones de formato y backups |
-| `internal/ops/` | Casos de uso: project (new/join/link/builtins), repo, loom (pull/push/relocate), agent, skill, knowledge (import/imports/settle), MCP, migrate, doctor. `MaxFileSize` (100 MiB) es el límite único de tamaño compartido por import (`W_IMPORT_TOO_LARGE`) y `loom :push`, que comprueba tamaños con `os.Lstat` antes de `git add -A` (`E_LOOM_FILE_TOO_LARGE`); ambos límites son inyectables en sus opciones para pruebas |
+| `internal/ops/` | Casos de uso: project (new/join/link/builtins), repo, loom (pull/push/relocate), agent, skill (add/update/remove/enable/disable/segregate), knowledge (import/imports/settle), MCP, migrate, doctor. `MaxFileSize` (100 MiB) es el límite único de tamaño compartido por import (`W_IMPORT_TOO_LARGE`) y `loom :push`, que comprueba tamaños con `os.Lstat` antes de `git add -A` (`E_LOOM_FILE_TOO_LARGE`); ambos límites son inyectables en sus opciones para pruebas |
 | `internal/ui/` | Niveles, símbolos, tablas y progreso |
 | `internal/urlnorm/` | Normalización de URLs de git |
 | `internal/version/` | Versión inyectada con `-ldflags` |
