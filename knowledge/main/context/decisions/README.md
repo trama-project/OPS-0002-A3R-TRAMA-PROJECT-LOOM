@@ -1,0 +1,28 @@
+# Decisiones (ADR)
+
+Registro de las decisiones de arquitectura de todo el proyecto. Las decisiones no
+pertenecen a una capa de conocimiento: viven siempre aquí.
+
+## Reglas
+
+- **Formato:** la plantilla `../../templates/ADR.md` (Contexto, Opciones
+  consideradas, Decisión, Consecuencias, Enmiendas). Se escriben en español.
+- **Nombre:** `ADR####-<slug>.md`, con número de cuatro dígitos y slug en
+  minúsculas con guiones.
+- **Numeración:** el siguiente número libre; los números no se reutilizan, aunque
+  una decisión se reemplace.
+- **Estado:** `Propuesto`, `Aceptado` o `Reemplazado por ADR####`.
+- **Cambios:** si una decisión corrige o precisa parte de un ADR existente, se
+  agrega una enmienda `[V<n>]` con fecha y motivo en su sección «Enmiendas». Si la
+  cambia de fondo, se crea un ADR nuevo y el anterior pasa a `Reemplazado por`.
+- **Índice:** cada ADR nuevo o enmienda se anota en la tabla de abajo.
+
+## Índice
+
+| ADR | Título | Estado | Fecha |
+|---|---|---|---|
+| [ADR0001](ADR0001-go-como-lenguaje-y-binario-unico.md) | Go como lenguaje y binario único | Aceptado | 2026-11-29 |
+| [ADR0002](ADR0002-materializacion-por-driver.md) | Estrategia de materialización por driver | Aceptado | 2026-11-29 |
+| [ADR0003](ADR0003-convencion-de-versiones.md) | Convención de versiones | Aceptada | 2026-12-02 |
+| [ADR0004](ADR0004-autocompletado-y-ayuda-de-la-cli.md) | Autocompletado con tab y ayuda detallada de la CLI | Aceptado | 2026-12-18 |
+| [ADR0004](ADR0004-autocompletado-y-ayuda-de-la-cli.md) [V1] | Enmienda V1: corrección del autocompletado y pruebas de comportamiento | Aceptada | 2026-12-18 |

@@ -5,8 +5,9 @@
 | Ruta | Contenido |
 |---|---|
 | `cmd/trama/` | `main.go`: llama a `cli.Run(...)` y sale con su código. Nada más |
-| `internal/cli/` | Despacho de comandos, ayuda, `--json` y salida. Único paquete que escribe en la salida |
-| `internal/grammar/` | Tabla de sujetos, acciones y modificadores |
+| `internal/cli/` | Despacho de comandos, ayuda (`help.go`), `--json`, subcomando oculto `__complete` (interceptado antes de `grammar.Parse`) y salida. Plantillas de shell embebidas en `internal/cli/scripts/`, con pruebas de comportamiento por shell que se omiten si la shell no está instalada. Único paquete que escribe en la salida |
+| `internal/complete/` | Motor puro de autocompletado: palabras + lector de estado inyectable → sugerencias y directiva (`:files`, `:dirs`, `:none`); `DiskLoader` solo lee estado local |
+| `internal/grammar/` | Tabla de sujetos, acciones y modificadores con `ValueKind` por argumento y modificador; alias de ayuda, `help` como sujeto y sugerencias por similitud |
 | `internal/config/` | Configuración global e idioma |
 | `internal/i18n/` | Diccionarios `en` y `es`, `T(key, params)` |
 | `internal/failure/` | Errores con código estable (`E_<AREA>_<CAUSE>`), clave y parámetros |
@@ -23,14 +24,14 @@
 | `internal/materialize/` | Plan, aplicación y undo de materializaciones |
 | `internal/mcp/` | Formato canónico MCP, traducción y conversión desde `.mcp.json`/`opencode.json` |
 | `internal/migrate/` | Migraciones de formato y backups |
-| `internal/ops/` | Casos de uso: project (new/join/link/builtins), repo, loom (pull/push/relocate), agent, skill, knowledge (import/imports/settle), MCP, migrate, doctor |
+| `internal/ops/` | Casos de uso: project (new/join/link/builtins), repo, loom (pull/push/relocate), agent, skill, knowledge (import/imports/settle), MCP, migrate, doctor. `MaxFileSize` (100 MiB) es el límite único de tamaño compartido por import (`W_IMPORT_TOO_LARGE`) y `loom :push`, que comprueba tamaños con `os.Lstat` antes de `git add -A` (`E_LOOM_FILE_TOO_LARGE`); ambos límites son inyectables en sus opciones para pruebas |
 | `internal/ui/` | Niveles, símbolos, tablas y progreso |
 | `internal/urlnorm/` | Normalización de URLs de git |
 | `internal/version/` | Versión inyectada con `-ldflags` |
 
 ## Flujo
 
-1. `cli` parsea, carga la configuración y elige el caso de uso.
+1. `cli` intercepta `__complete` (solo lectura: `internal/complete` + `DiskLoader`, sin red, git, MCP ni escritura), o si no parsea, carga la configuración y elige el caso de uso.
 2. `ops` lee el manifest, knowledge y state, y decide qué materializar.
 3. `driver` traduce instrucciones, skills, comandos, subagentes y MCP a la forma de cada agente.
 4. `materialize` escribe a través de `guard` en repos, o directamente en la raíz del project, registrando targets y hashes en state.

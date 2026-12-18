@@ -1,6 +1,6 @@
 # Trama — Specification
 
-> Status: **approved draft 0.7.0** (2026-12-17; version 1.4.0 implemented). Supersedes draft 0.1 (kept as `SPEC-0.1.md`).
+> Status: **approved draft 0.8.2** (2026-12-18; version 1.5.2 implemented). Supersedes draft 0.1 (kept as `SPEC-0.1.md`).
 > 0.2.1: M0 results applied (spikes S1-S3, ADR0001, ADR0002).
 > 0.2.2: M1-A decisions applied (error codes, value rules, URL form, Windows names, language origin).
 > 0.2.3: M1-B closed (git runner, repository protection, `project :new/:join`, `repo :add/:fetch/:remove/:list`, M1-B error and warning codes).
@@ -22,6 +22,9 @@
 > 0.6.0: version 1.3.0. Several knowledge layers: `main` is the base that always applies and `repos[].knowledge` adds one layer per repo; instructions, commands, subagents and MCP of the layer are added and win name clashes; skills and `expose` are the union. `loom.json` moves to format 2 and the canonical MCP files to format 2 without `repos` (moved to `knowledge/<k>/mcp/`). New `knowledge :new/:assign/:list/:remove`, `skill :enable/:disable --knowledge`, `knowledge :import --into`, the project-mode index `.trama/knowledge-index.md`, the doctor note `knowledge.shadowed` and `W_KNOWLEDGE_SKILLS_ALL`. Segregation controls what is loaded and materialized, not access.
 > 0.6.2: version 1.3.2. `loom :push` no longer refuses pending migrations (`E_MIGRATE_PENDING`): it prints them as warnings (`W_MIGRATE_PENDING` in `--json`) and still commits and pushes, so it can leave the loom clean for `project :migrate`; a newer local format is still `E_FORMAT_NEWER`. `project :migrate` keeps requiring a clean loom; `loom :pull` was already exempt.
 > 0.7.0: version 1.4.0. Commands, subagents and builtins accept the portable marker `{{loom-absolute-path}}`, replaced at materialization with the absolute local loom path using `/` (repo and project mode get the same path); canonical bodies also render `{{ask-tool}}` per driver. `project :link` and `agent :add` (and the commands that rematerialize) rebuild generated file copies unconditionally, even when edited; `project :doctor` reports `materialization.stale`. New builtin `cmd-create-new-adr` (generic, with the question tool per driver and an ADR standard requested from the user when missing); `cmd-trama-normalize` uses the marker. Trama's loom drops `cmd-analyze-project` and the old `cmd-create-new-adr` file.
+> 0.8.0: version 1.5.0. Tab completion (`config :completion <shell>` and the hidden `__complete` subcommand, ADR0004), value kinds in the command table, the `help` subject with topics, detailed help per action and subject, help aliases, `E_CLI_HELP_TRAILING`, and similarity suggestions for unknown subject, action and help-flag typos.
+> 0.8.1: version 1.5.1. One file-size limit, `MaxFileSize` = 100 MiB (GitHub's hard per-file limit), shared by `knowledge :import` (files over 100 MB are skipped with `W_IMPORT_TOO_LARGE`) and `loom :push` (changed or new files over 100 MB abort before committing with `E_LOOM_FILE_TOO_LARGE`; deleted files do not count).
+> 0.8.2: version 1.5.2. §5.3 clarifies that the final directive `:none` means no path delegation and never suppresses the suggestion lines; only `:files`/`:dirs` delegate to native path completion. Fixes the PowerShell 5.1/7, bash, zsh and fish scripts and requires a behavior test per shell.
 > Every rule here traces to a decision in `FORMULACION.md` (IDs such as D-24 are given in brackets).
 > Technical spikes of M0 are recorded in `documents/spikes/M0-RESULTADOS.md`.
 
@@ -257,7 +260,9 @@ trama <subject> :<action> [--<modifier> "<value>"]… "<argument>"
 - Unknown subject → `E_CLI_UNKNOWN_SUBJECT`; known subject without action → `E_CLI_MISSING_ACTION`; unknown action → `E_CLI_UNKNOWN_ACTION`. All usage errors exit with 2.
 - Global flags (before the subject): `--help`, `--version`, `--lang <code>` / `--lang=<code>`, `--colorfull` (default), `--offcolor` and `--json`. `--colorfull` colors only when the stream is a terminal; `NO_COLOR` set to any non-empty value behaves as `--offcolor`, which always wins. Using `--colorfull` and `--offcolor` together is `E_CLI_FLAG_CONFLICT`. An unsupported language is ignored and the next source is used (§11). `--help` after a subject or action shows its help and is not an unknown modifier.
 - `--json` writes one object to stdout and nothing to stderr (except panics), with schema 1: `{"schema":1,"ok":true,"command":"...","data":{...},"warnings":[{"code","params","message"}]}`; on failure `ok:false` and `error:{code,params,message}`. It implies `--offcolor`, no tables or spinner and non-interactive behavior (no terminal): `--missing ask` aborts with its code and `--clean ask` keeps files with a warning. Exit codes do not change. `--help --json` is `E_CLI_FLAG_CONFLICT`. `data` is a documented struct per command; `--version --json` returns `version`, `commit`, `date`, `go`, `os` and `arch`.
-- Help: `trama --help` lists subjects and global flags; `trama <subject> --help` lists its actions with modifiers and defaults; `trama <subject> :<action> --help` shows usage, modifiers, defaults and an example. All text is in `en` and `es`.
+- **Help** [ADR0004]: `trama --help` lists subjects and global flags; `trama <subject> --help` lists one line per action plus a typical example; `trama <subject> :<action> --help` shows the long description, argument, every modifier with its explanation, allowed values and default, at least two examples and related commands. `trama help` lists the topics and `trama help :<topic>` (`:layers`, `:mcp`, `:completion`, `:modes`) shows a short guide that points to `docs/{en,es}/`. All text is in `en` and `es`.
+- **Help aliases** [ADR0004]: besides `--help`, `-help`, `--h`, `--?`, `-h`, `-?`, `/h` and `/?` are accepted in the same positions (global, after the subject or after the action). Aliases exist only for help; help, messages and completion suggest only `--help` and never announce the aliases. Other flags never accept short or `/` forms.
+- **Help must be last** [ADR0004]: any token after `--help` or an alias is `E_CLI_HELP_TRAILING` (exit 2) and the message shows the correct form with `{suggestion}` (`trama --help project` suggests `trama project --help`). The subject and action are validated before help: an unknown subject is `E_CLI_UNKNOWN_SUBJECT` and an unknown action `E_CLI_UNKNOWN_ACTION`. Unknown subject, action and help-flag typos (such as `--hlep`, `/help`, `-H`, `--ayuda`) suggest the closest valid name (Levenshtein distance ≤ 2, only when it is unique); a help-flag typo is `E_CLI_UNKNOWN_FLAG` with `--help` as `{suggestion}`. `--json` remains incompatible with help (`--json -h` is `E_CLI_FLAG_CONFLICT`; `-h --json` is `E_CLI_HELP_TRAILING`).
 - Every command prints what it did and what is left for the user.
 - Errors carry a stable code independent of language (e.g. `E_POINTER_FOREIGN`).
 
@@ -265,9 +270,10 @@ trama <subject> :<action> [--<modifier> "<value>"]… "<argument>"
 
 | Code | Exit | Meaning |
 |---|---|---|
-| `E_CLI_UNKNOWN_SUBJECT` | 2 | Unknown subject. |
-| `E_CLI_UNKNOWN_ACTION` | 2 | Unknown action for a known subject. |
-| `E_CLI_UNKNOWN_FLAG` | 2 | Unknown modifier or global flag. |
+| `E_CLI_UNKNOWN_SUBJECT` | 2 | Unknown subject (`{suggestion}` may point to the closest valid subject). |
+| `E_CLI_UNKNOWN_ACTION` | 2 | Unknown action for a known subject (`{suggestion}` may point to the closest valid action). |
+| `E_CLI_UNKNOWN_FLAG` | 2 | Unknown modifier or global flag (`{suggestion}` may point to `--help`). |
+| `E_CLI_HELP_TRAILING` | 2 | A token follows `--help` or an alias; help must be the last token (`{suggestion}`). |
 | `E_CLI_MISSING_ACTION` | 2 | Known subject without an action. |
 | `E_CLI_MISSING_ARG` | 2 | Required argument missing or explicitly empty. |
 | `E_CLI_MISSING_VALUE` | 2 | Modifier or `--lang` value missing or empty. |
@@ -275,7 +281,7 @@ trama <subject> :<action> [--<modifier> "<value>"]… "<argument>"
 | `E_CLI_TOO_MANY_ARGS` | 2 | More than one argument, or an argument for a no-argument action. |
 | `E_CLI_MULTIPLE_ACTIONS` | 2 | More than one action (v1 rejects them). |
 | `E_CLI_DUPLICATE_FLAG` | 2 | Repeated modifier. |
-| `E_CLI_INVALID_VALUE` | 2 | Enumerated modifier value not allowed. |
+| `E_CLI_INVALID_VALUE` | 2 | Enumerated modifier value not allowed (including an unknown `config :completion` shell). |
 | `E_CLI_FLAG_CONFLICT` | 2 | `--colorfull` and `--offcolor` used together. |
 | `E_CLI_NOT_IMPLEMENTED` | 1 | Command in the table, not implemented yet. |
 | `E_URL_INVALID` | 1 | Malformed URL, credentials, control characters, empty/`.`/`..` segments or empty path. |
@@ -309,6 +315,7 @@ trama <subject> :<action> [--<modifier> "<value>"]… "<argument>"
 | `E_REPO_INVALID_NAME` | 2 | repository name is not a safe single segment. |
 | `E_LOOM_NO_REMOTE` | 1 | the loom has no `origin`; a pointer cannot be written. |
 | `E_LOOM_SECRET_SUSPECT` | 1 | `loom :push` found files that look like secrets (`.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `id_ed25519*`, `*.pfx`, `credentials*.json`); nothing was committed. |
+| `E_LOOM_FILE_TOO_LARGE` | 1 | `loom :push` found changed or new files larger than 100 MiB (`{files}`); nothing was committed. Remove them from the loom or use Git LFS on your own. |
 | `E_LOOM_BEHIND` | 1 | `loom :push` found commits on the remote that are not local; run `loom :pull`. |
 | `E_LOOM_DIRTY` | 1 | `loom :pull` found uncommitted changes in the loom; nothing was integrated. |
 | `E_LOOM_DIVERGED` | 1 | `loom :pull` could not fast-forward; nothing was integrated. |
@@ -353,7 +360,7 @@ themselves. Codes are stable and independent of language.
 | `W_CANONICAL_INVALID` | a canonical command or subagent has invalid frontmatter and was skipped; materialization continues (`{path}`). |
 | `W_IMPORT_CONFLICT` | the destination exists with other content; the file was imported under `context/imported/` (`{path}`). |
 | `W_IMPORT_LINK_SKIPPED` | a link in the import source was neither followed nor copied (`{path}`). |
-| `W_IMPORT_TOO_LARGE` | a file over 1 MiB was skipped (`{path}`). |
+| `W_IMPORT_TOO_LARGE` | a file over 100 MB was skipped (`{path}`). |
 | `W_IMPORT_SECRET_SKIPPED` | a possible secret was skipped (path only, never content). |
 | `W_IMPORT_SKILL_INVALID` | a skill without valid `SKILL.md` was imported as context (`{path}`). |
 | `W_IMPORT_LEGACY_ADAPTER` | a v0.0.0 legacy adapter file was imported as context (`{path}`). |
@@ -363,6 +370,14 @@ themselves. Codes are stable and independent of language.
 | `W_ADAPTER_INVALID` | an adapter settings file exists but is not valid JSON; it is ignored (`{agent}`, `{path}`). |
 | `W_IMPORT_JSONC_INVALID` | an `opencode.jsonc` could not be read as JSONC; it was not imported (`{path}`). |
 | `W_RELOCATE_MISSING_CLONE` | `loom :relocate` skipped repositories without a clone (`{repos}`); run `repo :fetch` and repeat. |
+
+### 5.3 Tab completion [ADR0004]
+
+- Every action argument and modifier in `grammar.Commands` carries a value kind (`free`, `dir`, `path`, `url`, `repo`, `skill`, `knowledge`, `agent`, `mcp`, `builtin`, `lang`, `topic`); enumerated and boolean modifiers keep their allowed values. A test fails if an action or modifier lacks a coherent kind.
+- Each `config :completion` script calls the hidden subcommand `trama __complete <words…>`, intercepted before `grammar.Parse` and absent from help and completion. It prints one `value<TAB>description` line per suggestion (translated to the active language) and a final directive line: `:files`, `:dirs` or `:none`. The directive only says whether the shell must delegate the current word to native path completion; `:none` means no delegation and never suppresses the suggestion lines above it. Scripts delegate `:files`/`:dirs` to the shell's native path completion.
+- Each completion script has a behavior test that loads the embedded script into its shell and checks the suggestions against a temporary compiled binary, skipping the test if that shell is not installed: PowerShell via `TabExpansion2`, and bash, zsh and fish through their completion machinery.
+- What is completed comes from `grammar.Commands` plus local project state only (`.trama/state.json`, `loom.json`, `knowledge.json`, canonical MCP files and embedded builtins): global flags before the subject, subjects, `:actions`, modifiers not yet written, enumerated values, help topics, project repos, skills, layers, agents, MCP servers, builtins and languages. Nothing is suggested for URLs or free text, after a positional argument, or after `--help` or an alias. Aliases of help are never suggested.
+- `__complete` never writes, uses the network, runs git or MCP servers, or reads environment variable values. Outside a project or with damaged state it returns only the static grammar suggestions without messages; always exits 0. If reading the state is too slow it also falls back to static suggestions.
 
 ---
 
@@ -387,7 +402,7 @@ Neither `project :new` nor `project :join` creates a project whose destination i
 | Command | Behavior | Modifiers (default) |
 |---|---|---|
 | `loom :pull` | Refuses with `E_LOOM_DIRTY` if the loom has uncommitted changes. Fetches, reads `loom.json` and `knowledge/main/knowledge.json` from the remote with `git show` and refuses a newer format (`E_FORMAT_NEWER`) before touching anything. `git merge --ff-only`; a non-fast-forward is `E_LOOM_DIVERGED`. Re-materializes the active agents. Reports new manifest repos without cloning them (`W_NEW_REPOS`) [H-25] and undoes the materializations of repos removed upstream (`W_REPO_REMOVED_UPSTREAM`), never deleting a clone. Already up to date → message, exit 0. | — |
-| `loom :push` | Shows changed files before committing and pushing, refuses files that look like secrets or MCP definitions with literals (`E_LOOM_SECRET_SUSPECT`), commits quietly with the template message (or `--message`), fetches and stops with `E_LOOM_BEHIND` if the remote is ahead (asks for `:pull`), then pushes `HEAD:refs/heads/<branch>` explicitly without `--force` (with `-u` when there is no upstream). No changes and no pending commits → "up to date", exit 0. It does **not** demand pending migrations: it reports them as warnings (`W_MIGRATE_PENDING` in `--json`) and still commits and pushes, because that is what leaves the loom clean so `project :migrate` can run. A local file newer than supported is still `E_FORMAT_NEWER`. | `--message "<msg>"` (template) [D-34] |
+| `loom :push` | Shows changed files before committing and pushing, refuses files that look like secrets or MCP definitions with literals (`E_LOOM_SECRET_SUSPECT`) and, before `git add -A`, checks the size with `os.Lstat` (links are not followed) of every changed or new file: one over 100 MiB aborts with `E_LOOM_FILE_TOO_LARGE` (`{files}`) without committing, suggesting removing it from the loom or using Git LFS on your own (deleted files do not count), commits quietly with the template message (or `--message`), fetches and stops with `E_LOOM_BEHIND` if the remote is ahead (asks for `:pull`), then pushes `HEAD:refs/heads/<branch>` explicitly without `--force` (with `-u` when there is no upstream). No changes and no pending commits → "up to date", exit 0. It does **not** demand pending migrations: it reports them as warnings (`W_MIGRATE_PENDING` in `--json`) and still commits and pushes, because that is what leaves the loom clean so `project :migrate` can run. A local file newer than supported is still `E_FORMAT_NEWER`. | `--message "<msg>"` (template) [D-34] |
 | `loom :relocate "<url>"` | Validates the URL with the normal policy and changes the loom `origin`. It writes `pendingRelocation` (old and new URL) in `.trama/state.json` before touching the origin; an interrupted run resumes when invoked again with the same new URL and clears the mark when done. For every repo with a clone, rewrites (or creates, like `repo :add`) `.trama-loomref.json` through `guard` with a scoped commit `chore(trama): relocate loom pointer` + `Trama-Generated: true` and pushes under the lock. A pointer with the old URL is recognized; `E_POINTER_FOREIGN` is only for a pointer that is neither the old nor the new URL. `--from "<old-url>"` sets the old URL explicitly when the origin is already the new one (for example after `project :join`). Repos without a clone produce `W_RELOCATE_MISSING_CLONE`. Idempotent; it does not push the loom and reminds to run `loom :push`. | `--dry-run` (off) · `--from "<old-url>"` |
 
 v1 commit template:
@@ -444,8 +459,16 @@ Trama-Generated: true
 | Command | Behavior |
 |---|---|
 | `config :lang "<code>"` | Shows or sets the interface language. |
+| `config :completion "<shell>"` | Prints the tab-completion registration script for `powershell` (5.1 and 7), `bash`, `zsh` or `fish` on stdout. The script is embedded text; Trama never edits profiles or runs a shell. An unknown shell is `E_CLI_INVALID_VALUE`. `--json` returns `shell` and `script`. |
 
-### 6.8 M1-B decisions (closed)
+### 6.8 help (global)
+
+| Command | Behavior |
+|---|---|
+| `help` | Lists the help topics. |
+| `help :layers` / `:mcp` / `:completion` / `:modes` | Shows a short in-console guide and points to `docs/{en,es}/`. |
+
+### 6.9 M1-B decisions (closed)
 
 - **`project :new`:** destination `<cwd>/<name>`; `<name>` must be a safe segment. The nearest existing parent must be outside any git working tree (`E_PROJECT_INSIDE_REPO`) and outside any Trama project (`E_PROJECT_NESTED`); the check runs before anything is created. An existing non-empty folder is `E_PROJECT_DIR_NOT_EMPTY` and nothing is touched; there is no `--force`. The project root is **not** a git repository: only `loom/` is initialized (`git init -b main`), with no commit. `--loom-remote` validates the URL and configures `origin`; it does not push. Empty folders of the loom carry a `.gitkeep` so git keeps them.
 - **`project :join`:** destination `<--dir>/<loom.json.name>`, with the same non-empty rule and the same parent check (`E_PROJECT_INSIDE_REPO`/`E_PROJECT_NESTED`) before cloning anything. The whole project is built in a temporary sibling folder inside `--dir` and moved into place at the end, so a fatal failure leaves nothing half-created. The manifest and `knowledge/main/knowledge.json` are validated before the move (a newer format stops with `E_FORMAT_NEWER`). With `--from repo`, the repository is cloned in a temporary folder only to read its pointer (`E_POINTER_MISSING` if absent) and then its loom is followed; the repository is cloned again with the manifest.
@@ -604,7 +627,7 @@ With `--into`, a knowledge import lands in `knowledge/<k>/` (default `main`); `-
 
 The operation is **discover → plan → apply**. Discovery and planning never write; they produce one entry per file with an action `copy`, `skill`, `skip-identical`, `conflict` or `excluded`. `--dry-run` prints that table and exits 0. Import requires a project without pending migrations (`E_MIGRATE_PENDING`).
 
-**Safe copy (both sources):** only regular files, never links or junctions (`W_IMPORT_LINK_SKIPPED`); paths cannot escape the source; files over 1 MiB are skipped (`W_IMPORT_TOO_LARGE`); candidates for secrets are never copied (`.env*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `credentials*`, `secrets*`, `settings.local.json`, `CLAUDE.local.md`, `*.local.*`; `W_IMPORT_SECRET_SKIPPED`, path only). Nothing imported is ever executed. Writes are atomic and the manifest is written atomically.
+**Safe copy (both sources):** only regular files, never links or junctions (`W_IMPORT_LINK_SKIPPED`); paths cannot escape the source; files over 100 MB are skipped (`W_IMPORT_TOO_LARGE`, the same `MaxFileSize` limit used by `loom :push`); candidates for secrets are never copied (`.env*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `credentials*`, `secrets*`, `settings.local.json`, `CLAUDE.local.md`, `*.local.*`; `W_IMPORT_SECRET_SKIPPED`, path only). Nothing imported is ever executed. Writes are atomic and the manifest is written atomically.
 
 **Never overwrite:** an existing destination with the same hash is `skip-identical`; a different one is a `conflict` and goes to `knowledge/main/context/imported/<source>/<original path>` with `W_IMPORT_CONFLICT`. If `imported/<source>/` already exists, the import stops with `E_IMPORT_EXISTS` before writing (a reimport never mixes).
 
@@ -640,7 +663,7 @@ The operation is **discover → plan → apply**. Discovery and planning never w
 - Nothing from the loom, a repo or an agent is executed or treated as an instruction; `tools/` is data [H-17]. Trama never runs a file from a skill or an import; scripts are only listed with `W_SKILL_SCRIPTS`. `skill :add` copies regular files only (never follows or copies links) and rejects paths that leave the source. `knowledge :import` never copies secret candidates and never follows links.
 - `knowledge :import --clean` removes only version-tracked, unmodified files whose hash matches the copy, with one scoped commit and the push lock; untracked or modified files are never deleted.
 - `documents/guides/MIGRATING-FROM-V0.md` is the step-by-step guide for moving a v0.0.0 instance; the old instance is never deleted by Trama.
-- `loom :push` shows files before committing; the loom ships with a base `.gitignore` [H-33]. Files matching the secret patterns (`.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `id_ed25519*`, `*.pfx`, `credentials*.json`) abort the commit with `E_LOOM_SECRET_SUSPECT`. Pushes are explicit (`HEAD:refs/heads/<branch>`) and never forced.
+- `loom :push` shows files before committing; the loom ships with a base `.gitignore` [H-33]. Files matching the secret patterns (`.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `id_ed25519*`, `*.pfx`, `credentials*.json`) abort the commit with `E_LOOM_SECRET_SUSPECT`; changed or new files over 100 MiB abort with `E_LOOM_FILE_TOO_LARGE`. Pushes are explicit (`HEAD:refs/heads/<branch>`) and never forced.
 - Writes are limited to the project, the global config folder, and §8 paths in repos.
 - `project :migrate` writes only `.trama/` (state and backups), `loom/` (manifest and knowledge) and pointers through `internal/guard`; it never touches user files or other repositories.
 
@@ -680,6 +703,8 @@ The operation is **discover → plan → apply**. Discovery and planning never w
 | **M11 - Release 1.3.1** ✅ (2026-12-16) | Knowledge layers: `main` base plus one layer per repo, `loom.json` format 2 with its migration, canonical MCP format 2 without `repos`, project-mode index, `knowledge :new/:assign/:list/:remove`, `skill :enable/:disable --knowledge`, `knowledge :import --into`, doctor `knowledge.shadowed` and `W_KNOWLEDGE_SKILLS_ALL`; review R fixes. v1.3.0 was tagged but never published (CI failed); its content shipped in 1.3.1. |
 | **M12 - Release 1.3.2** ✅ (2026-12-16) | `loom :push` no longer refuses pending migrations: it warns (`W_MIGRATE_PENDING` in `--json`) and still commits and pushes, breaking the dead end with `project :migrate` (which keeps requiring a clean loom). |
 | **M13 - Release 1.4.0** ✅ (2026-12-17) | `{{loom-absolute-path}}` marker in commands, subagents and builtins (absolute local loom path with `/`), `{{ask-tool}}` per driver, unconditional rebuild of generated file copies, doctor `materialization.stale`, generic builtin `cmd-create-new-adr`, marker in `cmd-trama-normalize`, loom clean-up of `cmd-analyze-project` and old `cmd-create-new-adr`. |
+| **M14 - Release 1.5.0** ✅ (2026-12-18) | Tab completion (ADR0004): value kinds in the command table, `internal/complete` engine and hidden `__complete` subcommand, embedded scripts for PowerShell 5.1/7, bash, zsh and fish via `config :completion <shell>`; detailed help per action and subject, `help` subject with topics, help aliases, `E_CLI_HELP_TRAILING`, validation before help and similarity suggestions; docs and SPEC 0.8.0. |
+| **M15 - Release 1.5.1** ✅ (2026-12-18) | One file-size limit, `MaxFileSize` = 100 MiB, shared by import (`W_IMPORT_TOO_LARGE`) and `loom :push` (`E_LOOM_FILE_TOO_LARGE`, checked with `os.Lstat` before `git add -A`; deleted files do not count). |
 
 > **M1 closed (2026-11-29).** M1-A delivered the grammar, formats, store, migration engine, project location, configuration and i18n. M1-B delivered the git runner, repository protection (pointer, scoped commit, push lock, integrity check) and `project :new`/`:join` plus `repo :add`/`:fetch`/`:remove`/`:list`, with the M1-B error and warning codes. Everything Trama writes in a code repository goes through `internal/guard`; no command touches user files or other branches. Integration tests use local bare remotes through an injected policy and run on Ubuntu and Windows in CI; no test uses the network.
 >
@@ -691,7 +716,7 @@ The operation is **discover → plan → apply**. Discovery and planning never w
 >
 > **M5 closed (2026-11-30).** `skill :add` brings a skill from a git remote (clone without checkout + `git archive`, `--path` and `--ref`, resolved commit) or a local path, validates `SKILL.md`, copies regular files only and warns about scripts and local origins. `skill :list` shows origin, ref/commit, selection and agents; `skill :remove` undoes only its materializations and cleans the pool, manifest and explicit selection. `internal/canonical` translates commands and subagents to Claude Code and OpenCode with `adapters/<agent>/` overrides, and materialization follows the M2 rules. The M5 end-to-end test publishes a skill and canonical files from one project and sees them materialized in a second one. Test speed improved with copied fixtures, `t.Parallel()` and disabled git auto-maintenance; the CI target is still being measured.
 >
-> **M6 closed (2026-11-30).** `knowledge :import` discovers, plans and applies without overwriting. A repo source imports its agent files into `context/imported/<repo>/` and valid skills into the pool, excluding Trama materializations, links, secrets and files over 1 MiB. A path source maps a v0.0.0 knowledge into `knowledge/main/`, keeps legacy adapters in `imported/`, and supports `--as documents|tools`. `--dry-run` has no effects; `--clean ask|yes|no` removes only version-tracked, unmodified copies through `guard` with one scoped commit and the push lock; without a terminal it keeps them and warns. The M6 end-to-end test imports from a repo and a v0.0.0 fixture, materializes the imported commands and skills, and shows them to a second member. `documents/guides/MIGRATING-FROM-V0.md` documents the migration.
+> **M6 closed (2026-11-30).** `knowledge :import` discovers, plans and applies without overwriting. A repo source imports its agent files into `context/imported/<repo>/` and valid skills into the pool, excluding Trama materializations, links, secrets and files over 100 MB. A path source maps a v0.0.0 knowledge into `knowledge/main/`, keeps legacy adapters in `imported/`, and supports `--as documents|tools`. `--dry-run` has no effects; `--clean ask|yes|no` removes only version-tracked, unmodified copies through `guard` with one scoped commit and the push lock; without a terminal it keeps them and warns. The M6 end-to-end test imports from a repo and a v0.0.0 fixture, materializes the imported commands and skills, and shows them to a second member. `documents/guides/MIGRATING-FROM-V0.md` documents the migration.
 >
 > **M7 closed (2026-12-01).** Trama 1.0.0 is ready to publish. Every command has a stable `--json` envelope with documented `data`, warnings and errors; help exists per subject and action in English and Spanish; installers verify SHA-256 and install without admin rights; the release workflow builds four platforms and creates a draft release from `CHANGELOG.md`; CI tests the installers. The repository includes the English and Spanish user documentation, the v0.0.0 migration guide, MIT `LICENSE`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md` and issue/PR templates. Grammar and `format: 1` are the compatibility baseline for 1.x. The maintainer still has to commit, tag `v1.0.0`, review the draft and publish it.
 >

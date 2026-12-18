@@ -8,8 +8,9 @@ Diferencial: loom compartido por git + repositorios de código limpios + context
 
 ## Estado
 
-- Publicadas: 1.0.0, 1.0.1, 1.1.0 (MCP), 1.2.0 (pendientes, reubicación, versiones) y **1.2.1** (organización `trama-project`, ledger, `cmd-trama-normalize`), entre el 2026-12-01 y el 2026-12-02.
-- Fase actual: pruebas de funcionamiento y desempeño en proyectos reales. Sin cambios de código planificados.
+- Publicadas: 1.0.0, 1.0.1, 1.1.0 (MCP), 1.2.0 (pendientes, reubicación, versiones), 1.2.1 (organización `trama-project`, ledger, `cmd-trama-normalize`), 1.3.1 (capas de conocimiento), 1.3.2 (`loom :push` con aviso de migraciones), 1.4.0 (marcador `{{loom-absolute-path}}`, copias regeneradas, builtin ADR) y **1.5.0** (autocompletado dinámico y ayuda detallada, ADR0004), entre el 2026-12-01 y el 2026-12-18.
+- Implementada y pendiente de publicar: **1.5.2** (corrección del autocompletado con tab y pruebas de comportamiento por shell; incluye el límite único de 100 MB de **1.5.1**).
+- Fase actual: pruebas de funcionamiento y desempeño en proyectos reales.
 - Éxito, según Adolfo: usarla en todos sus proyectos, que un equipo real comparta un loom y que alguien desconocido abra un issue o PR.
 - Recepción: colegas programadores la vieron como sobreingeniería ("¿por qué no dejar AGENTS.md en cada repo?"). El argumento a explicar mejor: un loom evita que N repos tengan copias desincronizadas del mismo conocimiento y permite ver varios repos a la vez.
 
@@ -19,7 +20,7 @@ Diferencial: loom compartido por git + repositorios de código limpios + context
 |---|---|
 | Project | Directorio local completo: `loom/`, `repos/`, `.trama/` |
 | Loom | Repositorio central compartido: knowledge, skills, documents, tools |
-| Knowledge | Lo que ven los agentes (v1: uno solo, `main`) |
+| Knowledge | Lo que ven los agentes: la base `main` más una capa por repositorio (`knowledge/<k>/`) |
 | Repo | Repositorio de código del proyecto |
 | Pointer | `.trama-loomref.json` en cada repo: URL del loom |
 | State | `.trama/state.json`: datos locales, no se comitea |
@@ -27,7 +28,7 @@ Diferencial: loom compartido por git + repositorios de código limpios + context
 | Modo | `repo` (por defecto, dentro de un repo) o `project` (en la raíz del project) |
 | Materialización | Archivos que Trama escribe fuera de git para cada agente |
 | MCP | Servidor Model Context Protocol; el loom guarda definiciones, no valores |
-| Builtin | Comando embebido en el binario (`cmd-trama-normalize`); el loom puede reemplazarlo |
+| Builtin | Comando embebido en el binario (`cmd-trama-normalize`, `cmd-create-new-adr`); el loom puede reemplazarlo |
 | Ledger | `context/imported/ledger.json`: qué se importó y si ya se normalizó (`pending`/`settled`) |
 
 ## Flujo de trabajo
