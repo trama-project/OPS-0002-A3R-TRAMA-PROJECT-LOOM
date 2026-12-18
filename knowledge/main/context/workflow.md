@@ -55,6 +55,8 @@ Las revisiones automáticas se programan 2–3 minutos antes de lo que se estime
 | `loom :relocate` abortaba si el origin ya era la URL nueva | `--from "<url-vieja>"` (1.2.1) |
 | `project :join --dir "."` creó una carpeta que el usuario no esperaba | `--dir` es la carpeta padre; el nombre sale de `loom.json` y se anuncia |
 | Referencias viejas en la UI de T3 Code fallaban | Buscar el elemento (`find`) antes de cada clic; nunca reutilizar refs |
+| PowerShell 5.1 lanzado desde PowerShell 7 por otro proceso hereda su `PSModulePath` y pierde `Get-FileHash` (función de `Microsoft.PowerShell.Utility`) | En `install.ps1` calcular SHA-256 con .NET (`SHA256.Create()` + `FileStream`, cerrar ambos en `finally`), no con funciones de módulos que puedan quedar sombreados; probar 5.1 con un `Microsoft.PowerShell.Utility` simulado al inicio de `PSModulePath` y no limpiar `PSModulePath` en las pruebas |
+| La ayuda y el builtin citaban `--json` después del sujeto y la ayuda mostraba booleanos que no aceptaban valor separado | Los comandos escritos en ayuda, docs y builtins se validan con una prueba contra la gramática; los booleanos aceptan `--flag`, `--flag=true|false` y `--flag true|false` |
 
 ## Cómo probar Trama (fase actual)
 

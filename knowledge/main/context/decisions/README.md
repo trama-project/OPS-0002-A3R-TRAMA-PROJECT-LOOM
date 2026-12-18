@@ -26,3 +26,6 @@ pertenecen a una capa de conocimiento: viven siempre aquí.
 | [ADR0003](ADR0003-convencion-de-versiones.md) | Convención de versiones | Aceptada | 2026-12-02 |
 | [ADR0004](ADR0004-autocompletado-y-ayuda-de-la-cli.md) | Autocompletado con tab y ayuda detallada de la CLI | Aceptado | 2026-12-18 |
 | [ADR0004](ADR0004-autocompletado-y-ayuda-de-la-cli.md) [V1] | Enmienda V1: corrección del autocompletado y pruebas de comportamiento | Aceptada | 2026-12-18 |
+| [ADR0004](ADR0004-autocompletado-y-ayuda-de-la-cli.md) [V2] | Enmienda V2: el instalador activa el autocompletado con consentimiento | Aceptada | 2026-12-18 |
+| [ADR0004](ADR0004-autocompletado-y-ayuda-de-la-cli.md) [V3] | Enmienda V3: precisiones de la revisión R1 de PLN0021 | Aceptada | 2026-12-18 |
+| [ADR0005](ADR0005-importar-adaptadores-legacy-y-segregar-skills.md) | Importar adaptadores legacy a la capa y segregar skills | Propuesto | 2026-12-18 |

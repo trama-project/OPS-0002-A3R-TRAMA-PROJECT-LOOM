@@ -2,9 +2,9 @@
 
 Herramienta de consola en **Go** que permite a un equipo compartir el conocimiento de sus agentes de IA (instrucciones, skills, comandos, subagentes, documentos, herramientas y servidores MCP) entre varios repositorios de un mismo proyecto, sin ensuciar esos repositorios. El conocimiento vive en un repositorio propio, el **loom**; cada repositorio de código solo recibe un pointer.
 
-Etapa: **1.5.2 implementada (2026-12-18), pendiente de publicar** (PLN0020: corrige el autocompletado con tab en PowerShell 5.1/7, bash, zsh y fish y añade pruebas de comportamiento por shell; incluye el límite único de 100 MB de 1.5.1/PLN0019). Fase actual: **validación real**; el código está cerrado y verde. Estado al día en `../../loom/knowledge/main/context/status.md`; cómo se trabaja y lo aprendido en `../../loom/knowledge/main/context/workflow.md`.
+Etapa: **1.6.1 implementada (2026-12-18), pendiente de publicar** (PLN0022: `--json` global antes del sujeto en ayuda, docs, builtins e issues; modificadores booleanos con `--flag`, `--flag=true|false` y `--flag true|false`, ayuda `[true|false]` y autocompletado; incluye 1.6.0/PLN0021 ya publicada e instalada el 2026-12-18 en a75fe5b, 1.5.2/PLN0020 y 1.5.1/PLN0019). Fase actual: **validación real**; el código está cerrado y verde. Estado al día en `../../loom/knowledge/main/context/status.md`; cómo se trabaja y lo aprendido en `../../loom/knowledge/main/context/workflow.md`.
 
-**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.8.2, aprobada). No está dentro del repositorio.
+**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.9.1, aprobada). No está dentro del repositorio.
 
 ## Stack
 - Go 1.27.x; solo la biblioteca estándar.

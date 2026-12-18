@@ -214,3 +214,82 @@ pasar con los corregidos.
 **Límites de Windows PowerShell 5.1 que quedan:** con solo `-` o `--` escritos no
 aparecen sugerencias (con una letra más, `--m`, sí); si Trama no tiene nada que
 ofrecer, PowerShell muestra rutas.
+
+### [V2] 2026-12-18 — el instalador activa el autocompletado con consentimiento (PLN0021)
+
+**Motivo.** Lo decidido en ADR0004 dejaba el autocompletado a mano: tras instalar
+había que editar el perfil, y en la práctica quedaba sin activar. Adolfo pidió que
+el instalador pregunte, y que si no se puede activar se detenga sin cambiar nada
+(decisiones A–D de PLN0021). El binario `trama` mantiene la regla de no editar
+perfiles, pero el instalador sí puede hacerlo con consentimiento explícito y un
+bloque marcado y reversible (E–M).
+
+**Enmienda.** Se precisa la frase de ADR0004 «Trama no edita perfiles ni ejecuta
+shells»: **el binario** `trama` sigue sin editar perfiles, sin ejecutar shells y
+sin cambiar `config :completion`; **solo los instaladores** `install.ps1` e
+`install.sh` pueden añadir o quitar el bloque marcado de Trama en el perfil de la
+shell, y solo con consentimiento. El instalador sigue sin ejecutar el binario
+descargado (SPEC §14).
+
+Reglas de la enmienda:
+
+- **(E) Solo el instalador, con consentimiento.** `config :completion` no cambia.
+- **(F) Preguntar y evaluar antes de descargar.** Un bloqueo impide toda la
+  instalación y deja sin cambios el binario, el `PATH` y el perfil. Para seguir se
+  repite el instalador; sin autocompletado se responde que no.
+- **(G) Pregunta:** `Enable tab completion for <shell>? It adds a marked block to
+  <file>. [y/N]`. Enter conserva el estado actual: si el bloque ya existe, el
+  valor por defecto es `[Y/n]`. Un «no» explícito quita el bloque de Trama si
+  existe.
+- **(H) Modo no interactivo:** `TRAMA_COMPLETION=yes|no|ask` (por defecto `ask`;
+  otro valor es error). Sin terminal o con `CI` definida, `ask` no pregunta ni
+  toca nada y muestra cómo activarlo. `yes` aplica las mismas comprobaciones y se
+  detiene ante un bloqueo; `no` equivale a responder que no.
+- **(I) Bloque marcado** entre `# >>> trama completion >>>` y
+  `# <<< trama completion <<<`, solo ASCII: llama al binario por su ruta absoluta
+  bien entrecomillada y solo si existe, y pide el script a Trama en cada inicio
+  (no copia su contenido). Reinstalar reemplaza el bloque sin duplicarlo; si
+  falta una de las dos marcas, no se modifica el archivo y se avisa.
+- **(J) Configuración manual previa:** una línea activa con
+  `trama config :completion` impide agregar el bloque y se avisa; el script
+  completo pegado (`Register-ArgumentCompleter -Native -CommandName trama` o
+  `_trama_complete`) se avisa como posiblemente desactualizado. Nunca se borra lo
+  que no puso el instalador; con un «no» se indica qué línea quitar.
+- **(K) Escritura segura:** conserva el resto del contenido byte a byte, la
+  codificación (con o sin BOM, UTF-16 incluido), los finales de línea y los
+  permisos; si el archivo es un enlace escribe a través de él; copia previa en
+  temporal y restauración si falla la escritura.
+- **(L) Desinstalar** quita solo el bloque (o el archivo propio de fish) y deja el
+  resto; no borra el perfil ni su carpeta.
+- **(M) Orden:** validar parámetros → preguntar → evaluar → descargar y verificar
+  → instalar → escribir el perfil. Si la escritura del perfil falla al final pese
+  a las comprobaciones, el binario queda instalado, se restaura el perfil y se
+  informa del comando manual.
+
+Detalle de bloqueos y soporte por plataforma en SPEC §6.7, §14 y PLN0021. Los
+bloqueos siempre informan en cuatro partes: qué lo impide; que no se instaló ni
+cambió nada; el comando exacto y su efecto si existe; y cómo seguir.
+
+### [V3] 2026-12-18 — precisiones de la revisión R1 (PLN0021)
+
+Correcciones de comportamiento tras la revisión R1:
+
+- El bloqueo se muestra en cuatro líneas (una por parte) y el comando exacto va
+  solo en su línea para copiarlo.
+- En Windows la pregunta es **una sola** cuando hay 5.1 y 7: se hace por la
+  consola actual, nombra todos los archivos que se van a tocar y la respuesta se
+  aplica a la otra consola si su entorno lo permite. Si falla la consulta del
+  motor o la ruta del perfil, solo se detiene cuando se aceptó el autocompletado;
+  en los demás modos avisa y sigue instalando. El ejecutable propio se toma de
+  `$PSHOME` (`powershell.exe`/`pwsh.exe`), con el proceso como respaldo.
+- Un perfil que solo contiene el bloque queda como archivo vacío existente (no
+  se borra); un perfil existente de 0 bytes se maneja en las cuatro
+  codificaciones. Si la escritura falla se conserva la copia previa con su ruta
+  y se dice si se restauró o no; si en Linux falla la copia previa, no se
+  escribe.
+- En Linux, si el `rc` ya existe solo importan el archivo y su sistema de
+  archivos (la carpeta puede no ser escribible); un NixOS con perfil editable no
+  se bloquea (solo el enlace a `/nix/store` o la falta de escritura). `ZDOTDIR`
+  se consulta con `zsh -c` cuando está disponible. La sugerencia de `noexec`
+  propone otra carpeta y un comando `curl … | sh` con `TRAMA_INSTALL_DIR`,
+  indicando que debe permitir ejecución y estar en `PATH`.

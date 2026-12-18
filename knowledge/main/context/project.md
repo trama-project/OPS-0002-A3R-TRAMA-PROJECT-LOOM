@@ -8,8 +8,8 @@ Diferencial: loom compartido por git + repositorios de código limpios + context
 
 ## Estado
 
-- Publicadas: 1.0.0, 1.0.1, 1.1.0 (MCP), 1.2.0 (pendientes, reubicación, versiones), 1.2.1 (organización `trama-project`, ledger, `cmd-trama-normalize`), 1.3.1 (capas de conocimiento), 1.3.2 (`loom :push` con aviso de migraciones), 1.4.0 (marcador `{{loom-absolute-path}}`, copias regeneradas, builtin ADR) y **1.5.0** (autocompletado dinámico y ayuda detallada, ADR0004), entre el 2026-12-01 y el 2026-12-18.
-- Implementada y pendiente de publicar: **1.5.2** (corrección del autocompletado con tab y pruebas de comportamiento por shell; incluye el límite único de 100 MB de **1.5.1**).
+- Publicadas: 1.0.0, 1.0.1, 1.1.0 (MCP), 1.2.0 (pendientes, reubicación, versiones), 1.2.1 (organización `trama-project`, ledger, `cmd-trama-normalize`), 1.3.1 (capas de conocimiento), 1.3.2 (`loom :push` con aviso de migraciones), 1.4.0 (marcador `{{loom-absolute-path}}`, copias regeneradas, builtin ADR), 1.5.0 (autocompletado dinámico y ayuda detallada, ADR0004), 1.5.1 (límite único de 100 MB), 1.5.2 (corrección del autocompletado) y **1.6.0** (autocompletado activado por el instalador con consentimiento), entre el 2026-12-01 y el 2026-12-18.
+- Implementada y pendiente de publicar: **1.6.1** (`--json` global antes del sujeto en ejemplos y booleanos con valor separado). El `trama` instalado en el equipo es 1.6.0.
 - Fase actual: pruebas de funcionamiento y desempeño en proyectos reales.
 - Éxito, según Adolfo: usarla en todos sus proyectos, que un equipo real comparta un loom y que alguien desconocido abra un issue o PR.
 - Recepción: colegas programadores la vieron como sobreingeniería ("¿por qué no dejar AGENTS.md en cada repo?"). El argumento a explicar mejor: un loom evita que N repos tengan copias desincronizadas del mismo conocimiento y permite ver varios repos a la vez.

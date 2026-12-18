@@ -28,6 +28,11 @@
 | `internal/ui/` | Niveles, símbolos, tablas y progreso |
 | `internal/urlnorm/` | Normalización de URLs de git |
 | `internal/version/` | Versión inyectada con `-ldflags` |
+| `internal/installer/` (solo pruebas) | Pruebas de comportamiento de `install.ps1` e `install.sh`: perfiles y HOME temporales, políticas inyectadas, codificaciones, filas de bloqueo sin cambios, pty y extremo a extremo por shell; sin código de producto |
+
+## Instaladores
+
+`install.ps1` (Windows PowerShell 5.1/7) e `install.sh` (Linux, POSIX `sh`) están en la raíz del repo. Orden: validar parámetros → preguntar → evaluar el entorno (antes de descargar) → descargar y verificar SHA-256 → instalar → escribir el perfil. Solo el instalador puede editar el perfil, y solo con consentimiento, un bloque marcado entre `# >>> trama completion >>>` y `# <<< trama completion <<<` que llama al binario por ruta absoluta y pide el script en cada inicio; `config :completion` y el binario no cambian. `TRAMA_COMPLETION=yes|no|ask` controla el modo; sin terminal o con `CI`, `ask` no toca perfiles. Las escrituras conservan bytes ajenos, codificación, fin de línea, permisos y enlaces, con copia y restauración. Detalle en SPEC §6.7, §14 y ADR0004 [V2].
 
 ## Flujo
 
