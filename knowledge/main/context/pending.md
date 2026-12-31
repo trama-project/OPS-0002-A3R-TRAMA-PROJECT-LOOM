@@ -29,6 +29,9 @@ consta aprobación.
 | P11 | Ideas de producto | Sin debate registrado | sin versión |
 | P12 | Detalles menores del código | Abierto | próximo plan de código |
 | P13 | Fuera del producto (JL, aprendizaje) | Abierto | — |
+| P14 | Mensaje multilínea en `loom :push` sin variables | Prioridad baja, sin diseñar | quizá v3 |
+| P15 | Herramienta MCP para que agentes de IA manipulen Trama | Prioridad baja, sin diseñar | quizá v3 |
+| P16 | Skills para usar esa herramienta MCP | Prioridad baja, depende de P15 | quizá v3 |
 
 ---
 
@@ -257,6 +260,42 @@ Requieren un plan para OpenCode; no se tocaron.
   commit sin subir `7419a28` del clon viejo de BND (imports sin usar) Adolfo dijo ignorarlo.
 - **Aprender Trama:** lección 1 y referencia de comandos entregadas; faltan laboratorio,
   materialización, equipo, capas/skills/MCP e importación.
+
+---
+
+## P14. Mensaje multilínea en `loom :push` sin variables
+
+**Origen:** Adolfo, 2026-12-31: añadir soporte para comentario multilínea sin necesidad de
+variables. Se entiende como el mensaje de `trama loom :push`.
+
+**Decidido:** queda como pendiente de prioridad baja y quizá entre en la v3.
+
+**Hoy (1.7.0):** `--message` conserva los saltos de línea que recibe (probado por Claude en
+Linux; el texto va a `git commit -m` en `internal/ops/loom.go`). Falta una forma cómoda de
+escribirlo.
+
+**Alternativas propuestas por Claude, sin decidir:** leer el mensaje de un archivo o de la
+entrada estándar; abrir un editor como hace `git commit`; o repetir `--message` (la
+gramática hoy solo admite un valor por modificador).
+
+## P15. Herramienta MCP para que agentes de IA manipulen Trama
+
+**Origen:** Adolfo, 2026-12-31: hacerle a Trama una herramienta MCP para que agentes de IA
+puedan manipularlo. No confundir con P02, que es definir servidores MCP desde la consola.
+
+**Decidido:** prioridad baja, quizá v3.
+
+**Para el diseño (observaciones de Claude, sin debatir):** qué acciones se exponen y cuáles
+exigen confirmación, sobre todo las que publican (`loom :push`); la salida `--json` puede
+servir de base; la regla dura 4 (solo biblioteca estándar) aplica al servidor.
+
+## P16. Skills para la herramienta MCP
+
+**Origen:** Adolfo, 2026-12-31, junto con P15.
+
+**Decidido:** prioridad baja, quizá v3. Depende de P15.
+
+**Abierto:** qué skills y si viven en el pool del loom o vienen dentro del binario.
 
 ---
 
