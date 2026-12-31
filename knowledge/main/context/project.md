@@ -8,8 +8,9 @@ Diferencial: loom compartido por git + repositorios de código limpios + context
 
 ## Estado
 
-- Publicadas: 1.0.0, 1.0.1, 1.1.0 (MCP), 1.2.0 (pendientes, reubicación, versiones), 1.2.1 (organización `trama-project`, ledger, `cmd-trama-normalize`), 1.3.1 (capas de conocimiento), 1.3.2 (`loom :push` con aviso de migraciones), 1.4.0 (marcador `{{loom-absolute-path}}`, copias regeneradas, builtin ADR), 1.5.0 (autocompletado dinámico y ayuda detallada, ADR0004), 1.5.1 (límite único de 100 MB), 1.5.2 (corrección del autocompletado), 1.6.0 (autocompletado activado por el instalador con consentimiento), 1.6.1 (`--json` global antes del sujeto y booleanos con valor separado; tag `v1.6.1` en `3f32d28`) y **1.6.2** (`README.md` de adapters fuera de instrucciones, `E_AGENT_ACTIVE` con modo actual, listas JSON vacías `[]` y guía de adopción; tag `v1.6.2` en `ea84e6b`), entre el 2026-12-01 y el 2026-12-18.
-- Implementada y pendiente de publicar: **1.7.0** (PLN0024: importar MCP y permisos de adaptadores legacy a la capa, duplicados de MCP canónicos, `opencode.json` ilegible omitido con `W_MCP_INVALID`, `skill :segregate` y avisos de skills al asignar). El `trama` instalado en el equipo es 1.6.2 (`ea84e6b`).
+- Publicadas: 1.0.0, 1.0.1, 1.1.0 (MCP), 1.2.0 (pendientes, reubicación, versiones), 1.2.1 (organización `trama-project`, ledger, `cmd-trama-normalize`), 1.3.1 (capas de conocimiento), 1.3.2 (`loom :push` con aviso de migraciones), 1.4.0 (marcador `{{loom-absolute-path}}`, copias regeneradas, builtin ADR), 1.5.0 (autocompletado dinámico y ayuda detallada, ADR0004), 1.5.1 (límite único de 100 MiB), 1.5.2 (corrección del autocompletado), 1.6.0 (autocompletado activado por el instalador con consentimiento), 1.6.1 (`--json` global antes del sujeto y booleanos con valor separado; tag `v1.6.1` en `3f32d28`) y **1.6.2** (`README.md` de adapters fuera de instrucciones, `E_AGENT_ACTIVE` con modo actual, listas JSON vacías `[]` y guía de adopción; tag `v1.6.2` en `ea84e6b`), entre el 2026-12-01 y el 2026-12-18.
+- **1.7.0** (2026-12-18, PLN0024): importar MCP y permisos de adaptadores legacy a la capa, duplicados de MCP canónicos, `opencode.json` ilegible omitido con `W_MCP_INVALID`, `skill :segregate` y avisos de skills al asignar. Es la versión actual.
+- Siguiente: **2.0.0**, decidida y sin iniciar (`pending.md`).
 - Fase actual: pruebas de funcionamiento y desempeño en proyectos reales.
 - Éxito, según Adolfo: usarla en todos sus proyectos, que un equipo real comparta un loom y que alguien desconocido abra un issue o PR.
 - Recepción: colegas programadores la vieron como sobreingeniería ("¿por qué no dejar AGENTS.md en cada repo?"). El argumento a explicar mejor: un loom evita que N repos tengan copias desincronizadas del mismo conocimiento y permite ver varios repos a la vez.
@@ -33,10 +34,12 @@ Diferencial: loom compartido por git + repositorios de código limpios + context
 
 ## Flujo de trabajo
 
-Claude planifica y revisa; OpenCode ejecuta en T3 Code. El proyecto local está en `D:\USER\ADOLFO\Projects\TRAMA-PROJECT`; el loom, en `loom`; el clon de código, en `repos\OPS-0001-A3R-TRAMA-PROJECT-COR`.
+Claude planifica y revisa; OpenCode ejecuta en T3 Code. El proyecto local es la carpeta que contiene `loom/`, `repos/` y `.trama/`; el loom, en `loom`; el clon de código, en `repos\OPS-0001-A3R-TRAMA-PROJECT-COR`.
 
 ## Fuera de alcance (posibles versiones futuras)
 
-macOS; segregación en varios knowledge (vistas por repo); un repo en varios looms; drivers distintos de Claude Code y OpenCode; soporte del modo Worktree de Claude (H-51). Encaje según ADR0003: nuevos drivers o tipos de skill = `vx.N.x`; orquestadores, consola propia, git avanzado o comportamiento tipo harness = `vN.x.x`.
+Las capas de conocimiento por repositorio **sí están** (desde 1.3.1). Fuera de alcance:
+
+macOS; un repo en varios looms; drivers distintos de Claude Code y OpenCode; soporte del modo Worktree de Claude (H-51). Encaje según ADR0003: nuevos drivers o tipos de skill = `vx.N.x`; orquestadores, consola propia, git avanzado o comportamiento tipo harness = `vN.x.x`.
 
 Detalle completo: `../../loom/documents/spec/SPEC.md`.

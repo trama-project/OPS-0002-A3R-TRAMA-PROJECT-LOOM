@@ -2,9 +2,9 @@
 
 Herramienta de consola en **Go** que permite a un equipo compartir el conocimiento de sus agentes de IA (instrucciones, skills, comandos, subagentes, documentos, herramientas y servidores MCP) entre varios repositorios de un mismo proyecto, sin ensuciar esos repositorios. El conocimiento vive en un repositorio propio, el **loom**; cada repositorio de código solo recibe un pointer.
 
-Etapa: **1.7.0 implementada (2026-12-18), pendiente de publicar** (PLN0024: `knowledge :import --from path` de una instancia v0.0.0 lee los MCP de sus adaptadores y escribe `permission` en la capa con el orden de reglas conservado; duplicados de MCP en forma canónica; `opencode.json` ilegible se omite con `W_MCP_INVALID`; `skill :segregate` con `--dry-run` y avisos `W_KNOWLEDGE_SKILLS_ALL`/`W_KNOWLEDGE_LAYER_SKILLS_ALL`). Incluye 1.6.2 publicada (`v1.6.2` en ea84e6b), 1.6.1 publicada (`v1.6.1` en 3f32d28) y 1.6.0/PLN0021 ya publicada. Fase actual: **validación real**; el código está cerrado y verde. Estado al día en `../../loom/knowledge/main/context/status.md`; cómo se trabaja y lo aprendido en `../../loom/knowledge/main/context/workflow.md`.
+Etapa: **1.7.0 publicada (2026-12-18, tag `v1.7.0` en 40ac705)**: importa MCP y permisos de adaptadores legacy a la capa y añade `skill :segregate` (PLN0024, ADR0005). Lo siguiente es la 2.0.0, decidida y **sin iniciar**. Fase actual: **validación real**. Estado al día en `../../loom/knowledge/main/context/status.md`; pendientes y sus decisiones en `../../loom/knowledge/main/context/pending.md`; cómo se trabaja y lo aprendido en `../../loom/knowledge/main/context/workflow.md`.
 
-**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.10.0, aprobada). No está dentro del repositorio.
+**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.10.1, aprobada). No está dentro del repositorio.
 
 ## Stack
 - Go 1.27.x; solo la biblioteca estándar.
@@ -44,6 +44,7 @@ Claude formula, planifica, ordena y revisa; **OpenCode escribe todo el código**
 | Arquitectura del código | `../../loom/knowledge/main/context/architecture.md` |
 | Estilo y git | `../../loom/knowledge/main/context/conventions.md` |
 | En qué quedó el trabajo | `../../loom/knowledge/main/context/status.md` |
+| Pendientes: debate, decisiones y lo abierto | `../../loom/knowledge/main/context/pending.md` |
 | Cómo se trabaja, seguridad y lecciones | `../../loom/knowledge/main/context/workflow.md` |
 | Logo y generador | `../../loom/documents/brand/` |
 | Planes e instrucciones | `../../loom/knowledge/main/context/plans/` |

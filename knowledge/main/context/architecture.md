@@ -22,6 +22,8 @@
 | `internal/builtin/` | Comandos embebidos en el binario (`commands/cmd-trama-normalize.md`, `source: builtin`); un archivo del loom con el mismo nombre lo reemplaza |
 | `internal/ledger/` | Formato y operaciones del ledger de importaciones (`knowledge/main/context/imported/ledger.json`) |
 | `internal/materialize/` | Plan, aplicación y undo de materializaciones |
+| `internal/knowledge/` | Capas que llegan a un destino: `main` más la del repo; unión de skills y `expose` |
+| `internal/loompath/` | Único sitio que conoce la disposición de `knowledge/<k>/` en el loom |
 | `internal/mcp/` | Formato canónico MCP, traducción y conversión desde `.mcp.json`/`opencode.json` |
 | `internal/migrate/` | Migraciones de formato y backups |
 | `internal/ops/` | Casos de uso: project (new/join/link/builtins), repo, loom (pull/push/relocate), agent, skill (add/update/remove/enable/disable/segregate), knowledge (import/imports/settle), MCP, migrate, doctor. `MaxFileSize` (100 MiB) es el límite único de tamaño compartido por import (`W_IMPORT_TOO_LARGE`) y `loom :push`, que comprueba tamaños con `os.Lstat` antes de `git add -A` (`E_LOOM_FILE_TOO_LARGE`); ambos límites son inyectables en sus opciones para pruebas |

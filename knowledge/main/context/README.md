@@ -11,6 +11,7 @@ Estos archivos **no se cargan siempre**: `AGENTS.md` los indexa y el agente lee 
 | `conventions.md` | Estilo de código, tests, git y nombres | Tú |
 | `environment.md` | Rutas, versiones, comandos y flujo de trabajo | Tú, al cambiar el entorno |
 | `status.md` | Hecho / en curso / pendiente / bloqueos | El agente al cerrar tareas; tú revisas |
+| `pending.md` | Pendientes con su debate, razones, implicaciones y decisiones | Claude o el agente, cuando algo se decide o se cierra |
 | `workflow.md` | Cómo se colabora (Claude, OpenCode, Adolfo), límites de seguridad, lecciones y cómo probar | Claude, cuando cambia la forma de trabajar |
 | `plans/` | Planes de trabajo (`PLN####-<slug>.md`) e instrucciones (`INS####-<slug>.md`) | Quien planifica; el ejecutor solo anota |
 | `decisions/` | Un ADR por decisión (`ADR####-<slug>.md`) | Tú o el agente con `cmd-create-new-adr` |

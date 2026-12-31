@@ -1,13 +1,17 @@
 # Estado del trabajo
 
-**Última actualización:** 2026-12-18
+**Última actualización:** 2026-12-31
 
 ## En curso
 
-- **Trama 1.7.0 implementada (PLN0024), pendiente de publicar.** `knowledge :import --from path` de una instancia v0.0.0 lee además los MCP de `adapters/opencode/opencode.json`, `adapters/opencode/opencode.jsonc` y `adapters/claude/.mcp.json`; `permission` del adaptador OpenCode legacy se escribe en `knowledge/<capa>/adapters/opencode/opencode.json` con el orden de reglas conservado y avisa `W_IMPORT_PERMISSIONS`, las demás claves van a `context/imported/` sin `mcp` ni `permission` con `W_IMPORT_LEGACY_ADAPTER` (`keys`), y `$schema` se descarta. Duplicados de MCP se comparan en forma canónica; conflictos repetidos reciben sufijos `-2`, `-3`…; con `--into` una capa un servidor idéntico a `main` se omite y uno distinto se copia en la capa. Cualquier `opencode.json` ilegible de raíz o adaptador se omite sin copiarse con `W_MCP_INVALID` y la ruta completa en `name` (también `--from repo` y `--as documents|tools`). `skill :segregate [--dry-run]` sustituye `"*"` de `main` por las skills del pool que ninguna capa selecciona explícitamente, re-materializa y muestra la lista nueva y lo que deja de recibir cada repositorio (`--json`: `knowledge`, `skills`, `changed`, `removedByRepo`); `W_KNOWLEDGE_SKILLS_ALL` se emite también al asignar skills a otra capa y su texto termina en `trama skill :segregate --dry-run`; una capa con `"*"` avisa `W_KNOWLEDGE_LAYER_SKILLS_ALL`. `cmd-trama-normalize` versión 1.7.0. Docs en/es, CHANGELOG `[1.7.0] - unreleased`, SPEC 0.10.0 y guía de migración actualizados.
-- **Pruebas de funcionamiento y desempeño** de Trama en proyectos reales. Lo que salga de las pruebas se anota abajo y ADR0003 decide qué versión le toca.
+- **Pruebas de funcionamiento y desempeño** de Trama en proyectos reales. Lo que salga se anota en `pending.md` y ADR0003 decide qué versión le toca.
+- **Mudanza del proyecto local** a otra ubicación (P01 de `pending.md`).
 
 ## Hecho
+
+- **v1.7.0 publicada (2026-12-18), tag v1.7.0 en 40ac705.** PLN0024 y ADR0005: `knowledge :import --from path` de una instancia v0.0.0 lee además los MCP de `adapters/opencode/opencode.json`, `adapters/opencode/opencode.jsonc` y `adapters/claude/.mcp.json`; `permission` del adaptador OpenCode legacy se escribe en `knowledge/<capa>/adapters/opencode/opencode.json` con el orden de reglas conservado y avisa `W_IMPORT_PERMISSIONS`, las demás claves van a `context/imported/` sin `mcp` ni `permission` con `W_IMPORT_LEGACY_ADAPTER` (`keys`), y `$schema` se descarta. Duplicados de MCP se comparan en forma canónica; conflictos repetidos reciben sufijos `-2`, `-3`…; con `--into` una capa un servidor idéntico a `main` se omite y uno distinto se copia en la capa. Cualquier `opencode.json` ilegible de raíz o adaptador se omite sin copiarse con `W_MCP_INVALID` y la ruta completa en `name` (también `--from repo` y `--as documents|tools`). `skill :segregate [--dry-run]` sustituye `"*"` de `main` por las skills del pool que ninguna capa selecciona explícitamente, re-materializa y muestra la lista nueva y lo que deja de recibir cada repositorio (`--json`: `knowledge`, `skills`, `changed`, `removedByRepo`); `W_KNOWLEDGE_SKILLS_ALL` se emite también al asignar skills a otra capa y su texto termina en `trama skill :segregate --dry-run`; una capa con `"*"` avisa `W_KNOWLEDGE_LAYER_SKILLS_ALL`. `cmd-trama-normalize` versión 1.7.0. Docs en/es, CHANGELOG `[1.7.0]`, SPEC 0.10.0 y guía de migración actualizados.
+
+- **Validación real: adopción de JL Multiservi ERP (2026-12-18)** con un proyecto Trama nuevo, clones frescos y conocimiento importado y normalizado.
 
 - **v1.6.2 publicada (2026-12-18), tag v1.6.2 en ea84e6b.** PLN0023: `README.md` de `adapters/` es documentación y no se carga; `E_AGENT_ACTIVE` con modo actual y remedio; `--json` con listas vacías `[]` y `warnings` siempre presente; `--into`/`--knowledge` en modo JSON; guía de adopción. SPEC 0.9.2.
 
@@ -23,22 +27,18 @@
 - **v1.1.0 publicada.** M8 (servidores MCP) aceptado con la validación real de JL_LOOM (D-15).
 - **v1.0.0 y v1.0.1 publicadas.** M0–M7; licencia MIT.
 
-## Pendiente (no bloquea nada)
+## Pendiente
 
-- **Publicar 1.7.0** (push a `main`, tag `v1.7.0`, release y `trama loom :push`): lo hace Adolfo. El `trama` instalado en el equipo es 1.6.2 (`ea84e6b`).
-- **Prueba manual real del autocompletado y del instalador** en Windows PowerShell 5.1, PowerShell 7 y bash: las pruebas automáticas cubren los casos con perfiles y binarios temporales; falta la validación de Adolfo en perfiles reales y los escenarios restantes del anexo A de ADR0004. En el equipo de desarrollo solo están disponibles Windows PowerShell 5.1 y bash (WSL); `pwsh`, `zsh` y `fish` no están instalados y no se instalaron en el equipo: CI Ubuntu instala `zsh`, `fish` y `shellcheck` para ejecutar allí las pruebas de esas shells y de `install.sh`.
-- **Validación real de capas** en un proyecto propio con dos o más repos: crear una capa por repo, asignar y comprobar en Claude y OpenCode que cada repo carga solo su capa. El loom de Trama tiene un solo repo y no sirve.
-- Probar `/cmd-trama-normalize` y `/cmd-create-new-adr` con conocimiento y decisiones reales (el estándar ADR del loom está en `context/decisions/README.md` y `knowledge/main/templates/ADR.md`).
-- H-51: el modo Worktree de Claude usa `<repo>/.claude/worktrees/<nombre>` y no ve materializaciones; usar sesión normal.
-- #8: confirmar si OpenCode lee `.claude/skills/` (doble carga de skills con ambos drivers); se mantiene la nota `skills.duplicate` de doctor.
-- P-15: expansión de `${VAR}` en `headers` de MCP remotos en la app de escritorio de Claude, sin verificar.
+El detalle, el debate y las decisiones están en `pending.md`. Resumen:
+
+- **2.0.0** (decidida, sin iniciar): `mcp :add`, familias de formato (Cherenkov), cadena de migración e instaladores con versión elegible (P02 a P05). Falta el ADR.
+- **Sin decidir:** el bug del MCP con JSON inválido va en 1.7.1 o en 2.0.0 (P07).
+- **Validaciones reales y huecos técnicos** (P08 y P09).
 
 ## Ideas para versiones futuras
 
-- Drivers nuevos además de Claude Code y OpenCode (`vx.N.x`).
-- Soporte del modo Worktree de Claude (H-51).
-- Orquestadores, consola propia, git avanzado, comportamiento tipo harness (`vN.x.x`).
+Ver P10 y P11 de `pending.md`.
 
 ## Bloqueos / preguntas abiertas
 
-- Ninguno.
+- Versión de destino del bug de P07.

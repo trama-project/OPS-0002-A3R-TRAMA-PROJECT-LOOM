@@ -62,7 +62,7 @@ Las revisiones automáticas se programan 2–3 minutos antes de lo que se estime
 
 ## Cómo probar Trama (fase actual)
 
-- Proyecto propio: `D:\USER\ADOLFO\Projects\TRAMA-PROJECT` (dogfooding).
+- Proyecto propio: el de Trama (dogfooding), en la carpeta que contiene `loom/` y `repos/`.
 - Pruebas automáticas: `go test ./...` en `repos/OPS-0001-A3R-TRAMA-PROJECT-COR`; usan `t.TempDir()` y remotos bare locales inyectados por política, sin red.
 - Ciclo típico de prueba: `project :join` o `:new` → `repo :add` → `agent :add` → `project :doctor` → abrir el agente dentro del repo (no en la raíz) → verificar que lee `AGENTS.md`/`CLAUDE.md`, comandos y MCP.
 - Importar conocimiento existente: `knowledge :import --dry-run` primero, luego sin `--dry-run`, y después `/cmd-trama-normalize` en el agente; revisar y `loom :push`. Para adoptar un proyecto existente, seguir `docs/{en,es}/adopting-existing-projects.md` del repo.
