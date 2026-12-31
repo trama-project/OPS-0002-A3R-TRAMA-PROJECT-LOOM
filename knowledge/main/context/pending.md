@@ -252,7 +252,9 @@ Requieren un plan para OpenCode; no se tocaron.
 
 - **JL Multiservi** (su propio loom): comprobar que `GITHUB_MCP_PAT` incluya `Bearer ` si
   el MCP de `github` no conecta; quedaban rutas viejas en `conventions.md` y
-  `deployment.md`. No se ha revisado desde el 2026-12-18.
+  `deployment.md`. No se ha revisado desde el 2026-12-18. La carpeta vieja
+  `JL MULTISERVI SAS ERP` quedó dada por borrable ese día (no consta si ya se borró); el
+  commit sin subir `7419a28` del clon viejo de BND (imports sin usar) Adolfo dijo ignorarlo.
 - **Aprender Trama:** lección 1 y referencia de comandos entregadas; faltan laboratorio,
   materialización, equipo, capas/skills/MCP e importación.
 
