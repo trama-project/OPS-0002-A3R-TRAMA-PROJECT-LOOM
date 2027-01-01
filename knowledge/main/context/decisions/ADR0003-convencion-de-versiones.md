@@ -52,3 +52,9 @@ herramienta, y todo cambio de formato lleva su migración.
 - Cambiar la regla exige una enmienda a este ADR.
 
 ## Enmiendas
+
+**[V1] 2026-12-31 — Formatos por familia y versión (ADR0006).** Donde este ADR dice
+`format: N`, desde la 2.0.0 el formato es un texto `<familia>-<versión>` (p. ej.
+`cherenkov-1`). Los formatos 1 y 2 se muestran `-1` y `-2`. El formato sigue siendo
+independiente de la versión de la herramienta y todo cambio de formato lleva su migración.
+La convención de versiones `vN.x.x` no cambia.

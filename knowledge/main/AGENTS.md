@@ -2,9 +2,9 @@
 
 Herramienta de consola en **Go** que permite a un equipo compartir el conocimiento de sus agentes de IA (instrucciones, skills, comandos, subagentes, documentos, herramientas y servidores MCP) entre varios repositorios de un mismo proyecto, sin ensuciar esos repositorios. El conocimiento vive en un repositorio propio, el **loom**; cada repositorio de código solo recibe un pointer.
 
-Etapa: **1.7.0 publicada (2026-12-18, tag `v1.7.0` en 40ac705)**: importa MCP y permisos de adaptadores legacy a la capa y añade `skill :segregate` (PLN0024, ADR0005). Lo siguiente es la 2.0.0, decidida y **sin iniciar**. Fase actual: **validación real**. Estado al día en `../../loom/knowledge/main/context/status.md`; pendientes y sus decisiones en `../../loom/knowledge/main/context/pending.md`; cómo se trabaja y lo aprendido en `../../loom/knowledge/main/context/workflow.md`.
+Etapa: **1.7.0 publicada (2026-12-18, tag `v1.7.0` en 40ac705)**; **2.0.0 con tag publicado, release sin confirmar (ADR0006)**: piezas 1 a 8 ejecutadas el 2026-12-31 (PLN0025: MCP dañado y migración segura; PLN0026: formato por familia y versión; PLN0027: cambio a Cherenkov; PLN0028: variables MCP y traducción por agente; PLN0029: `mcp :add`, `mcp :show` y `mcp :remove`; PLN0030: `mcp :add` lee `server.json` y P26; PLN0031: instaladores con versión, familia, formatos y PATH; PLN0032: cierre de la versión). Adolfo publicó el tag `v2.0.0` el 2026-12-31; no está confirmado que la release de GitHub esté publicada ni que el CI haya pasado con la corrección de Windows. Fase actual: **validación real**. Estado al día en `../../loom/knowledge/main/context/status.md`; pendientes y sus decisiones en `../../loom/knowledge/main/context/pending.md`; cómo se trabaja y lo aprendido en `../../loom/knowledge/main/context/workflow.md`.
 
-**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.10.1, aprobada). No está dentro del repositorio.
+**Especificación (fuente de verdad):** `../../loom/documents/spec/SPEC.md` (0.11.0, aprobada por Adolfo el 2026-12-31; la 2.0.0 sigue sin publicar). No está dentro del repositorio.
 
 ## Stack
 - Go 1.27.x; solo la biblioteca estándar.
@@ -30,7 +30,7 @@ Etapa: **1.7.0 publicada (2026-12-18, tag `v1.7.0` en 40ac705)**: importa MCP y 
 11. Trama nunca ejecuta un comando MCP ni lee el valor de una variable de entorno; solo comprueba su presencia.
 
 ## Flujo de trabajo
-Claude formula, planifica, ordena y revisa; **OpenCode escribe todo el código** desde T3 Code con modelos chinos (DeepSeek V4.1 Flash; respaldo GLM-5.3), nunca con modelos de Claude. **Adolfo** hace todos los commits, pushes, tags, releases y `trama loom :push`. Detalle, restricciones de seguridad y lecciones: `../../loom/knowledge/main/context/workflow.md`. El repositorio de código está en `repos\OPS-0001-A3R-TRAMA-PROJECT-COR` del proyecto local; el loom, en `loom`.
+Claude formula, planifica, ordena y revisa; **OpenCode escribe todo el código** desde T3 Code en WSL2 con solo DeepSeek 4.1 Flash de OpenCode Go (fijado por `opencode.json` en la raíz del proyecto, sin versión ni respaldo), nunca con modelos de Claude. **Adolfo** hace todos los commits, pushes, tags, releases y `trama loom :push`. Detalle, restricciones de seguridad y lecciones: `../../loom/knowledge/main/context/workflow.md`. El proyecto local está en `/home/a-cubica-r/dev/projects/TRAMA-PROJECT`; el repositorio de código, en `repos/OPS-0001-A3R-TRAMA-PROJECT-COR`; el loom, en `loom`.
 
 ## Contexto adicional (leer solo si la tarea lo requiere)
 | Tema | Archivo |

@@ -8,9 +8,9 @@ Lo que un agente nuevo necesita para colaborar sin repetir errores. Complementa 
 |---|---|---|
 | **Adolfo** | Decide el rumbo, la arquitectura y el alcance; aprueba planes; hace **todos** los commits, pushes, tags, releases y `trama loom :push`; ejecuta las pruebas manuales | No escribe el código (vibecoding: interviene en idea, flujo y arquitectura) |
 | **Claude** | Formula (método por rondas), escribe planes `PLN####`, ordena a OpenCode por T3 Code, revisa el resultado contra plan y SPEC, prepara mensaje de commit y pasos de publicación | No escribe código del producto; no hace commit ni push; ningún modelo de Claude genera código |
-| **OpenCode** | Ejecuta los planes: código, pruebas, docs, registro en el plan, changelog del loom, `status.md` y SPEC | No hace commit ni push del repo ni del loom; no usa red en pruebas |
+| **OpenCode** | Ejecuta los planes desde T3 Code en WSL2: código, pruebas, docs, registro en el plan, changelog del loom, `status.md` y SPEC | No hace commit ni push del repo ni del loom; no usa red en pruebas |
 
-Modelo de OpenCode: DeepSeek V4.1 Flash; si falla, solo otro modelo chino (GLM-5.3).
+OpenCode corre en WSL2 (proyecto en `/home/a-cubica-r/dev/projects/TRAMA-PROJECT`) desde T3 Code (`http://localhost:3773`, CLI `~/.local/bin/t3`). Modelo de OpenCode: solo DeepSeek 4.1 Flash de OpenCode Go, fijado por `opencode.json` en la raíz del proyecto (sin versionar); sin modelo de respaldo ni alternativa. Si no está disponible, se para y se informa.
 
 ## Ciclo de una versión
 
@@ -59,11 +59,12 @@ Las revisiones automáticas se programan 2–3 minutos antes de lo que se estime
 | La ayuda y el builtin citaban `--json` después del sujeto y la ayuda mostraba booleanos que no aceptaban valor separado | Los comandos escritos en ayuda, docs y builtins se validan con una prueba contra la gramática; los booleanos aceptan `--flag`, `--flag=true|false` y `--flag true|false` |
 | Lo que se carga en el prompt y lo que documenta una carpeta llevan nombres distintos; `README.md` nunca se carga | Los archivos de agente que sí se cargan usan un nombre explícito (en el loom de Trama, `adapters/<agente>/instructions.md`); `README.md` (cualquier mayúscula) en `adapters/`, `commands/` y `agents/` es documentación y se omite. Un `README.md` de `documents/` elegido en `expose` sí se carga |
 | Una sección `mcp` inválida en `opencode.json` se copiaba cruda si el JSON entero no se podía leer | Validar el JSON antes de sanear o copiar; si no es válido, omitirlo con `W_MCP_INVALID` y nunca copiarlo. Comparar MCP duplicados por su forma canónica (`mcp.Marshal`), no por el texto de origen |
+| Una migración publicaba repo por repo y restauraba archivos de repos ya publicados si fallaba un push posterior; un MCP dañado detenía los comandos sin nombrar el archivo | Preflight de todos los punteros antes de respaldar o escribir; comitear todos los punteros antes de cualquier push; un push fallido avisa con el nombre del repo y sigue; conservar commits/migrados ante fallo posterior y restaurar solo punteros sin commit. Un MCP dañado se omite con ruta y aviso, y solo `loom :push` se niega a publicarlo |
 
 ## Cómo probar Trama (fase actual)
 
-- Proyecto propio: el de Trama (dogfooding), en la carpeta que contiene `loom/` y `repos/`.
-- Pruebas automáticas: `go test ./...` en `repos/OPS-0001-A3R-TRAMA-PROJECT-COR`; usan `t.TempDir()` y remotos bare locales inyectados por política, sin red.
+- Proyecto propio: el de Trama (dogfooding), en `/home/a-cubica-r/dev/projects/TRAMA-PROJECT` (WSL2), la carpeta que contiene `loom/` y `repos/`.
+- Pruebas automáticas: `go test ./...` en `repos/OPS-0001-A3R-TRAMA-PROJECT-COR` (Go en `/usr/local/go/bin`); usan `t.TempDir()` y remotos bare locales inyectados por política, sin red. En WSL2 no hay `zsh`, `fish` ni `shellcheck`; las pruebas que los necesitan se omiten. Las de Windows se ejecutan en el host con PowerShell 5.1 desde `%TEMP%`.
 - Ciclo típico de prueba: `project :join` o `:new` → `repo :add` → `agent :add` → `project :doctor` → abrir el agente dentro del repo (no en la raíz) → verificar que lee `AGENTS.md`/`CLAUDE.md`, comandos y MCP.
 - Importar conocimiento existente: `knowledge :import --dry-run` primero, luego sin `--dry-run`, y después `/cmd-trama-normalize` en el agente; revisar y `loom :push`. Para adoptar un proyecto existente, seguir `docs/{en,es}/adopting-existing-projects.md` del repo.
 - Prueba manual con MCP: crear un proyecto temporal con `project :new` y un remoto bare local, añadir un servidor MCP de prueba y comprobar `mcp :list`, `project :doctor` y la materialización en el agente; nunca usar proyectos descartados ni credenciales reales.
