@@ -126,3 +126,6 @@ excepción: `loom :push` se niega a publicarlo, porque no puede revisar sus secr
 - Queda por diseñar la tabla de releases y formatos de los instaladores.
 
 ## Enmiendas
+
+- **[V1] 2026-12-31 (2.1.0):** en un proyecto, una familia desconocida avisa y permite leer;
+  escribir, migrar y publicar siguen deteniéndose. Ver ADR0007, C4.

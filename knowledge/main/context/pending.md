@@ -1,6 +1,6 @@
 # Pendientes: debate, decisiones y lo que sigue abierto
 
-**Última actualización:** 2026-12-31
+**Última actualización:** 2027-01-01
 
 Registro de todo lo que está pendiente. `status.md` dice en qué quedó el trabajo; este
 archivo dice **por qué** cada pendiente está como está.
@@ -29,28 +29,32 @@ consta aprobación.
 | P11 | Ideas de producto | Sin debate registrado | sin versión |
 | P12 | Detalles menores del código | **Cerrado (2.0.0, pieza 8)** | 2.0.0 |
 | P13 | Fuera del producto (JL, aprendizaje) | Abierto | — |
-| P14 | Mensaje multilínea en `loom :push` sin variables | Prioridad baja, sin diseñar | quizá v3 |
+| P14 | Mensaje multilínea en `loom :push` sin variables | Hecho en 2.1.0 y aprobado (pieza 1), sin comitear ni publicar | 2.1.0 |
 | P15 | Herramienta MCP para que agentes de IA manipulen Trama | Prioridad baja, sin diseñar | quizá v3 |
 | P16 | Skills para usar esa herramienta MCP | Prioridad baja, depende de P15 | quizá v3 |
 | P17 | Un MCP con un tipo erróneo se publica sin revisar secretos | **Cerrado (2.0.0, pieza 4)** | 2.0.0 |
-| P18 | Reejecutar `project :migrate` no reintenta un push fallido si no queda nada por migrar | Abierto | sin versión |
+| P18 | Reejecutar `project :migrate` no reintenta un push fallido si no queda nada por migrar | Hecho en 2.1.0 y aprobado (pieza 6), sin comitear ni publicar | 2.1.0 |
 | P19 | Configuración global con familia desconocida: se ignora en vez de detener | **Cerrado (decidido el 2026-12-31)** | 2.0.0 |
-| P20 | `project :migrate` «al día» no recuerda publicar el loom migrado | Abierto, propuesto | 2.0.0 (propuesto) |
-| P21 | El paso `-1 → -2` reescribe el archivo completo | Abierto, propuesto | sin versión (propuesto) |
-| P22 | Con solo la configuración global pendiente y el loom sucio, `project :migrate` se detiene | Abierto, propuesto | 2.0.0 (propuesto) |
+| P20 | `project :migrate` «al día» no recuerda publicar el loom migrado | Hecho en 2.1.0 y aprobado (pieza 6), sin comitear ni publicar | 2.1.0 |
+| P21 | El paso `-1 → -2` reescribe el archivo completo | Documentado y aprobado (pieza 6), sin comitear ni publicar | 2.1.0 |
+| P22 | Con solo la configuración global pendiente y el loom sucio, `project :migrate` se detiene | Hecho en 2.1.0 y aprobado (pieza 6), sin comitear ni publicar | 2.1.0 |
 | P23 | Falta el aviso de `${` en `args` al migrar un MCP (ADR0006) | **Cerrado (2.0.0, pieza 4)** | 2.0.0 |
-| P24 | Un secreto escrito a mano en `args` o en la consulta de la URL lo escribe `:link` y lo muestra `mcp :list` | Abierto para `:link` y `:list` (`mcp :show` ya enmascara, pieza 5) | sin versión (propuesto) |
-| P25 | `loom :push` no detecta algunos secretos en `args` ni en `command` | Abierto, propuesto | sin versión (propuesto) |
+| P24 | Un secreto escrito a mano en `args` o en la consulta de la URL lo escribe `:link` y lo muestra `mcp :list` | Hecho en 2.1.0 y aprobado (pieza 2), sin comitear ni publicar | 2.1.0 |
+| P25 | `loom :push` no detecta algunos secretos en `args` ni en `command` | Hecho en 2.1.0 y aprobado (pieza 2), sin comitear ni publicar | 2.1.0 |
 | P26 | `mcp :add` pierde ` orden` en `sh -c "API_KEY=… orden"` | **Cerrado (2.0.0, pieza 6)** | 2.0.0 |
-| P27 | `mcp :add` no detecta `-k <secreto>` ni un token sin prefijo conocido en la ruta de la URL | Abierto, propuesto | sin versión (propuesto) |
-| P28 | `mcp :add` convierte o rechaza algunos valores corrientes | Abierto, propuesto | sin versión (propuesto) |
+| P27 | `mcp :add` no detecta `-k <secreto>` ni un token sin prefijo conocido en la ruta de la URL | Documentado y aprobado (pieza 2), sin comitear ni publicar | 2.1.0 |
+| P28 | `mcp :add` convierte o rechaza algunos valores corrientes | Hecho en 2.1.0 y aprobado (pieza 2), sin comitear ni publicar | 2.1.0 |
 | P29 | El aviso de variables que Claude Code lee vacías solo cubre cinco nombres | Abierto, propuesto | sin versión (propuesto) |
-| P30 | `< /dev/null` cuenta como terminal y `mcp :add` hace preguntas | Abierto, propuesto | sin versión (propuesto) |
+| P30 | `< /dev/null` cuenta como terminal y `mcp :add` hace preguntas | Hecho en 2.1.0 y aprobado (pieza 1), sin comitear ni publicar | 2.1.0 |
 | P31 | Confirmar 1.3.0 y 1.5.2 en la tabla de releases de los instaladores | **Cerrado (2.0.0, pieza 8)** | 2.0.0 |
-| P32 | Elegir SSH o HTTPS al unirse a un repositorio, desde la consola | Pedido por Adolfo, sin diseñar | después de 2.0.0 |
-| P33 | `mcp :show` sin nombre, filtros `--main`/`--knowledge`, `--hide`/`--reveal` | Decidido por Adolfo, sin diseñar | después de 2.0.0 |
-| P34 | El comando sugerido para definir una variable debe ocultar el valor en todas las variantes | Pedido por Adolfo, sin diseñar | después de 2.0.0 |
-| P35 | En proyectos, una familia desconocida solo avisa hasta que algo falla por incompatibilidad | Pedido por Adolfo, sin diseñar | después de 2.0.0 (por confirmar) |
+| P32 | Elegir SSH o HTTPS al unirse a un repositorio, desde la consola | Hecho en 2.1.0 y aprobado (pieza 5), sin comitear ni publicar | 2.1.0 |
+| P33 | `mcp :show` sin nombre, filtros `--main`/`--knowledge`, `--hide`/`--reveal` | Hecho en 2.1.0 y aprobado (pieza 4), sin comitear ni publicar | 2.1.0 |
+| P34 | El comando sugerido para definir una variable debe ocultar el valor en todas las variantes | Hecho en 2.1.0 y aprobado (pieza 3), sin comitear ni publicar | 2.1.0 |
+| P35 | En proyectos, una familia desconocida solo avisa hasta que algo falla por incompatibilidad | Hecho en 2.1.0 y aprobado (pieza 7), sin comitear ni publicar | 2.1.0 |
+| P36 | Ejemplos en inglés con palabras en español y error de comilla sin cerrar demasiado largo | Hecho en 2.1.0 y aprobado (pieza 8), sin comitear ni publicar | 2.1.0 |
+| P37 | Límites conocidos de la detección de secretos | Abierto | después de 2.1.0 |
+| P38 | `TestPointerRemoteCurrentBlocksMigrate` falla en Windows | Cerrado y aprobado (pieza 6): fallaba la prueba, no Trama | 2.1.0 |
+| P39 | La documentación de usuario aún nombra identificadores internos e ids de plan y repite las reglas de comillas | Abierto | después de 2.1.0 |
 
 ---
 
@@ -145,7 +149,7 @@ modificadores de un valor, sin `--env` repetido ni `--` para pasar el resto.
   `format` como entero. Ante `"cherenkov-1"` respondería «formato inválido» y no «formato
   más nuevo, actualiza Trama». No se ha discutido cómo tratarlo.
 
-**Decidido en ADR0006 (2026-12-31):** `"format": "<familia>-<versión>"`; 1 y 2 quedan `-1` y `-2`. **Hecho (pieza 2, PLN0026, sin publicar):** el formato se entiende como familia y versión y una familia desconocida pide actualizar. **Hecho (pieza 3, PLN0027, sin publicar):** `cherenkov` queda registrada tras la familia numérica; Trama escribe solo `cherenkov-1` en los siete tipos de archivo y `project :migrate` lleva a Cherenkov en un comando proyectos de 1.0, 1.2 y 1.7 (el paso solo cambia `format` de primer nivel, conserva el resto de bytes y el salto final; Trama 1.7.0 responde «formato inválido» ante Cherenkov y los docs lo explican). **Abierto:** nada en esta pieza; P05 cubre los instaladores.
+**Decidido en ADR0006 (2026-12-31):** `"format": "<familia>-<versión>"`; 1 y 2 quedan `-1` y `-2`. **Hecho (pieza 2, PLN0026):** el formato se entiende como familia y versión y una familia desconocida pide actualizar. **Hecho (pieza 3, PLN0027):** `cherenkov` queda registrada tras la familia numérica; Trama escribe solo `cherenkov-1` en los siete tipos de archivo y `project :migrate` lleva a Cherenkov en un comando proyectos de 1.0, 1.2 y 1.7 (el paso solo cambia `format` de primer nivel, conserva el resto de bytes y el salto final; Trama 1.7.0 responde «formato inválido» ante Cherenkov y los docs lo explican). **Abierto:** nada en esta pieza; P05 cubre los instaladores.
 
 ## P04. Cadena de migración y umbral de compatibilidad
 
@@ -176,7 +180,7 @@ pruebas.
 **Implicaciones:** quien necesite un formato viejo instala el Trama de esa época; la
 cadena garantiza que siempre pueda subir.
 
-**Decidido en ADR0006 (2026-12-31).** **Hecho (pieza 2, PLN0026, sin publicar):** el registro solo acepta migraciones al sucesor inmediato. **Hecho (pieza 3, PLN0027, sin publicar):** cadena completa `-1 → -2 → cherenkov-1` (loom y MCP) y `-1 → cherenkov-1` (knowledge, pointer, state, ledger, config), sin migración hacia atrás; los formatos antiguos se leen, `:doctor`/`:status` avisan con código 0 y el resto de comandos de proyecto se detienen con `E_MIGRATE_PENDING` salvo `loom :pull`, `loom :push` (avisa), `project :join`, `project :migrate`, `help`, `--version`, `config` y autocompletado; `error.migrate.pending_pull` y `error.migrate.pointer_remote` guían al compañero que ya migró; la config global entra en `project :migrate` (`kind: config`) y los respaldos previos restauran byte a byte. **Abierto:** P18 y P19 siguen su curso fuera de esta pieza.
+**Decidido en ADR0006 (2026-12-31).** **Hecho (pieza 2, PLN0026):** el registro solo acepta migraciones al sucesor inmediato. **Hecho (pieza 3, PLN0027):** cadena completa `-1 → -2 → cherenkov-1` (loom y MCP) y `-1 → cherenkov-1` (knowledge, pointer, state, ledger, config), sin migración hacia atrás; los formatos antiguos se leen, `:doctor`/`:status` avisan con código 0 y el resto de comandos de proyecto se detienen con `E_MIGRATE_PENDING` salvo `loom :pull`, `loom :push` (avisa), `project :join`, `project :migrate`, `help`, `--version`, `config` y autocompletado; `error.migrate.pending_pull` y `error.migrate.pointer_remote` guían al compañero que ya migró; la config global entra en `project :migrate` (`kind: config`) y los respaldos previos restauran byte a byte. **Abierto:** P18 y P19 siguen su curso fuera de esta pieza.
 
 ## P05. Instaladores con versión elegible
 
@@ -201,10 +205,10 @@ Encontrados al comparar con 1.7.0; detalle en el análisis de P02.
 
 | Hueco | Situación |
 |---|---|
-| `timeout` de OpenCode 2.x es un objeto `{startup,catalog,execution}`; Trama solo acepta y escribe un número | **Hecho (pieza 4, PLN0028, sin publicar):** se acepta número u objeto y se traduce a V2; no probado contra OpenCode real |
+| `timeout` de OpenCode 2.x es un objeto `{startup,catalog,execution}`; Trama solo acepta y escribe un número | **Hecho (pieza 4, PLN0028):** se acepta número u objeto y se traduce a V2; no probado contra OpenCode real |
 | Validar las claves OAuth de OpenCode V2 | **Hecho (pieza 4):** se traducen a snake_case |
 | Cabeceras mixtas `Bearer ${X}` | **Hecho (pieza 4):** `headers` acepta `Bearer ${X}` |
-| `cwd`, OAuth para Claude, importar `server.json` | OAuth común para Claude **hecho (pieza 4)**; `cwd` se rechaza al importar (ADR0006); `server.json` en `mcp :add` **hecho (pieza 6, PLN0030, sin publicar)** |
+| `cwd`, OAuth para Claude, importar `server.json` | OAuth común para Claude **hecho (pieza 4)**; `cwd` se rechaza al importar (ADR0006); `server.json` en `mcp :add` **hecho (pieza 6, PLN0030)** |
 | SSE, WebSocket, `${VAR:-default}`, `headersHelper` | Se propuso **no** soportarlos, y la línea base aprobada lo incluye |
 
 ## P07. Un MCP con JSON inválido bloquea `project :link`
@@ -315,6 +319,13 @@ escribirlo.
 entrada estándar; abrir un editor como hace `git commit`; o repetir `--message` (la
 gramática hoy solo admite un valor por modificador).
 
+**2.1.0 (2026-12-31, ADR0007, pieza 1):** en el alcance aprobado. C3: seguir escribiendo hasta la comilla de cierre.
+
+**Hecho (2026-12-31, 2.1.0 pieza 1 / PLN0033), sin comitear ni publicar:** `loom :push --message` acepta varias líneas (en Bash y PowerShell `--message "`, Enter, líneas y `"` de cierre; `cmd.exe` no puede y una comilla sin cerrar en la línea cruda da `E_CLI_UNCLOSED_QUOTE` antes de la gramática, salvo con `--help`). CRLF y CR sueltos pasan a LF y se quitan los saltos de línea del principio y del final, en el commit y en `subject`; un mensaje vacío tras `strings.TrimSpace` da `E_CLI_INVALID_VALUE` (`error.cli.message_blank`, salida 2) antes de `git add`, comitear y empujar aunque no haya cambios (sin `--message` sigue la plantilla); el commit usa `--cleanup=whitespace` para conservar líneas que empiezan por `#` aunque el repo tenga `commit.cleanup=strip`, y el trailer sigue en su párrafo. Ayuda y docs en/es actualizados.
+
+**Sin verificar:** una ejecución real de `trama loom :push` y la escritura en el prompt de
+PowerShell (comprobaciones manuales de Adolfo).
+
 ## P15. Herramienta MCP para que agentes de IA manipulen Trama
 
 **Origen:** Adolfo, 2026-12-31: hacerle a Trama una herramienta MCP para que agentes de IA
@@ -367,6 +378,10 @@ reintenta.
 
 **Mientras tanto:** hacer `git push` en ese repo.
 
+**2.1.0 (2026-12-31, ADR0007, pieza 6):** en el alcance aprobado.
+
+**Hecho (2027-01-01, 2.1.0 pieza 6 / PLN0038), sin comitear ni publicar:** el bucle de reintento se ejecuta también en los dos caminos «al día» (nunca con `--dry-run`), con avisos `W_PUSH_FAILED` y `W_PUSH_SKIPPED` en texto y `--json` y salida 0. `HasUnpushedMigration` pregunta con `git log --format=%s HEAD --not --remotes`, así que un commit de migración ya publicado en una rama sin upstream no repite el aviso. La garantía no cambia: `PushIfLocked` solo empuja si todos los commits sin subir llevan `Trama-Generated: true` y nunca usa `--force`.
+
 ---
 
 ## P19. Configuración global con familia desconocida
@@ -391,7 +406,13 @@ decía así.
 y no recuerda que el loom migrado aún necesita `loom :push`. `project :status` sí muestra
 los cambios locales.
 
+**Aprobado (2027-01-01)** con P18, P22, P21 y P38. **Límites:** sin nada pendiente ya no avisa de un loom atrasado (lo hace `loom :pull`); el reintento no dice nada cuando el push funciona; decide qué no está subido con las referencias remotas locales, sin `fetch`. **Sin verificar:** un `project :migrate` real fuera de las pruebas.
+
 **Propuesto, sin decidir:** que la salida «al día» lo recuerde.
+
+**2.1.0 (2026-12-31, ADR0007, pieza 6):** en el alcance aprobado.
+
+**Hecho (2027-01-01, 2.1.0 pieza 6 / PLN0038), sin comitear ni publicar:** los dos caminos «al día» calculan `MigrateResult.LoomUnpublished` / `data.loom_unpublished` (también con `--dry-run`, solo lectura): algún archivo versionado y modificado del loom (`loom.json`, `knowledge/*/knowledge.json`, `knowledge/*/mcp/*.json` o el ledger) cuyo `format` de trabajo es posterior al de `HEAD` (`formatid.Compare`); un cambio que no sube de formato no cuenta y un error de lectura se da por falso. El texto muestra la línea existente `cli.project.migrate.push` tras «el proyecto está al día», `--json` añade `loom_unpublished` siempre presente y tras `loom :push` desaparecen ambos.
 
 ## P21. El paso `-1 → -2` reescribe el archivo completo
 
@@ -403,6 +424,10 @@ Cherenkov conserva los bytes.
 
 **Propuesto, sin decidir:** dejarlo así.
 
+**2.1.0 (2026-12-31, ADR0007, pieza 6):** solo se documenta.
+
+**Hecho (2027-01-01, 2.1.0 pieza 6 / PLN0038), sin comitear ni publicar:** documentado en `docs/{en,es}/upgrading-to-2.0.md` y en la SPEC §9: el paso `-1 → -2` de manifiestos de 1.0 y archivos MCP de 1.2 reescribe el documento completo (orden de claves y escape de `&`, mismo contenido); solo el paso a Cherenkov conserva los bytes. Sin cambio de código.
+
 ## P22. Configuración global pendiente con el loom sucio
 
 **Origen:** revisión de la 2.0.0 pieza 3 (2026-12-31).
@@ -412,6 +437,10 @@ comitear, `project :migrate` se detiene (`E_LOOM_DIRTY`), aunque esa migración 
 loom.
 
 **Propuesto, sin decidir:** migrar la configuración sin exigir el loom limpio.
+
+**2.1.0 (2026-12-31, ADR0007, pieza 6):** en el alcance aprobado.
+
+**Hecho (2027-01-01, 2.1.0 pieza 6 / PLN0038), sin comitear ni publicar:** el loom (`E_LOOM_DIRTY`, `fetch origin`, `E_LOOM_BEHIND`) solo se revisa cuando hay un archivo pendiente bajo `loom/`. Con solo la configuración global, el estado o los punteros pendientes se migran aunque el loom esté sucio o atrasado; sin nada pendiente y el loom atrasado se responde «al día» sin consultar el loom. `--dry-run` solo marca `network_pending` si hay un archivo del loom pendiente. La comprobación del puntero remoto y el respaldo no cambian.
 
 ## P23. Aviso de `${` en `args` al migrar un MCP
 
@@ -438,11 +467,15 @@ escribiendo con `:link` y mostrando con `mcp :list`; solo `loom :push` lo detien
 
 **Propuesto, sin decidir:** invalidar la definición al enlazar.
 
-**Parcial en la pieza 5 (PLN0029, sin publicar):** `mcp :show` enmascara con `***`
+**Parcial en la pieza 5 (PLN0029):** `mcp :show` enmascara con `***`
 todo lo que `mcp :add` convertiría o rechazaría en `command`, `args`, `url`, `oauth` y
 overrides (y el valor tras una bandera sensible aunque empiece por `-`), en texto y
 `--json`. Sigue abierto para `:link` y `mcp :list`, que aún muestran o escriben un
 secreto literal escrito a mano en `args` o en la consulta de la URL.
+
+**2.1.0 (2026-12-31, ADR0007, pieza 2):** en el alcance aprobado. C5: `:link` omite el servidor y `mcp :list` enmascara.
+
+**Hecho (2026-12-31, 2.1.0 pieza 2 / PLN0034), sin comitear ni publicar:** una definición con secreto literal se trata como no utilizable después de elegir la capa ganadora (si gana la del repositorio con secreto, no cae a `main`): no pide confianza, no se escribe en `.mcp.json` ni `opencode.json` y lo que Trama había escrito se retira (como `mcp :disable`); un archivo de agente editado a mano se conserva con `W_LOCAL_EDIT`. Aviso nuevo `W_MCP_SECRET` (`name`, `path` = `loom/knowledge/<k>/mcp/<name>.json`) en texto y `--json` en `project :link`, `agent :add`, `loom :pull`, `mcp :enable/:disable` y `mcp :list`, aunque el servidor no llegue a ningún agente activo; `project :doctor` informa del mismo hallazgo y no comprueba variables ni ejecutable de ese servidor. `mcp :list` usa la misma máscara que `mcp :show` y no lista agentes para un servidor omitido. El loom no se toca.
 
 ## P25. Secretos que `loom :push` no detecta
 
@@ -453,6 +486,10 @@ secreto literal escrito a mano en `args` o en la consulta de la URL.
 
 **Propuesto, sin decidir:** ampliar la comprobación; mientras tanto, revisar el loom antes
 de publicar.
+
+**2.1.0 (2026-12-31, ADR0007, pieza 2):** en el alcance aprobado.
+
+**Hecho (2026-12-31, 2.1.0 pieza 2 / PLN0034), sin comitear ni publicar:** `HasLiteralSecret` es una sola detección para `loom :push`, la comprobación final de `mcp :add`, `:link` y `:doctor`. Cubre en `command` todos los detectores de un argumento (incluidos tokens, cadenas de conexión, texto JSON y banderas o asignaciones incrustadas); en `args` tokens, cadenas de conexión (`Password=`/`Pwd=`), texto JSON con clave sensible, banderas o asignaciones incrustadas (`sh -c`) y valores que empiezan por un solo `-` tras una bandera sensible (`--api-key -abc123`), con la excepción P26 de las asignaciones que `mcp :add` conserva enteras; en `url` tokens en la ruta; cadenas y claves de `oauth` y de los overrides; claves de `env` y `headers`. Una opción corta de una letra (`-v`) no es valor y `--` sigue siendo bandera, también en `mcp :add`. La máscara cubre todo lo detectado en `mcp :list` y `mcp :show`, en texto y `--json`. No se detectan `-k <secreto>`, un token sin prefijo conocido en la ruta de una URL ni un valor que empiece por `--` tras una bandera sensible.
 
 ---
 
@@ -477,6 +514,10 @@ se renombra la variable y se pierde una comilla; ambos casos ya ocurrían antes 
 
 **Propuesto, sin decidir:** dejarlo documentado y revisar el loom antes de publicar.
 
+**2.1.0 (2026-12-31, ADR0007, pieza 2):** solo se documenta.
+
+**Hecho (2026-12-31, 2.1.0 pieza 2 / PLN0034), sin comitear ni publicar:** documentado en `docs/{en,es}/{mcp,security,errors}.md`, que no se detectan `-k <secreto>`, un token sin prefijo conocido en la ruta de una URL ni un valor que empiece por `--` tras una bandera sensible. Revisar el loom antes de publicar.
+
 ## P28. Valores corrientes convertidos o rechazados
 
 **Origen:** revisión de la 2.0.0 pieza 5 (2026-12-31).
@@ -485,6 +526,10 @@ se renombra la variable y se pierde una comilla; ambos casos ya ocurrían antes 
 ejemplo `--no-auth srv` o un marcador como `sk-your-key`.
 
 **Propuesto, sin decidir:** afinar las reglas de detección.
+
+**2.1.0 (2026-12-31, ADR0007, pieza 2):** en el alcance aprobado.
+
+**Hecho (2026-12-31, 2.1.0 pieza 2 / PLN0034), sin comitear ni publicar:** una bandera `--nombre` cuya primera palabra es `no` y tiene más palabras (`--no-auth`, `--no-password`, `--no_token`, `--noAuth`) no es sensible en detección, conversión (`mcp :add`, `server.json`, asignaciones con separadores, banderas dentro de `sh -c`), máscara e importación; solo banderas (variables, cabeceras y parámetros de URL no cambian) y un token reconocible en el valor se sigue detectando. `isPlaceholder` reconoce de forma estricta marcadores `<...>` (hasta 60 caracteres) o palabras de marcador con prefijo de token conocido opcional; en `mcp :add` (JSON pegado y `server.json`) un marcador rechazado o en posición sensible se sustituye por `${NOMBRE}` antes de las comprobaciones (reglas actuales de bandera, parámetro, variable y cabecera; sin contexto `${SERVIDOR_API_KEY}` y `PASSWORD` en cadena de conexión; único en el loom, sustituyendo solo su tramo dentro de un texto mayor) con aviso `W_MCP_PLACEHOLDER` (`name`, `var`) en texto y `--json`; en posición no sensible sin forma de token (`--dir <ruta>`) queda como estaba. En un archivo escrito a mano los marcadores siguen siendo literales para `loom :push`, `:link` y la máscara. `knowledge :import` no cambia en lo demás; sus pruebas no se tocaron.
 
 ## P29. Lista parcial de variables que Claude Code lee vacías
 
@@ -505,6 +550,10 @@ Claude Code da como ejemplos.
 toma como terminal: `mcp :add` hace sus preguntas y toma la falta de respuesta como «no».
 
 **Propuesto, sin decidir:** distinguir un terminal real de otros dispositivos.
+
+**2.1.0 (2026-12-31, ADR0007, pieza 1):** en el alcance aprobado.
+
+**Hecho (2026-12-31, 2.1.0 pieza 1 / PLN0033), sin comitear ni publicar:** `internal/console.IsTerminal` comprueba un terminal real (`ioctl(TCGETS)` en Linux, `GetConsoleMode` en Windows; `nil`, archivos cerrados, `/dev/null`, `NUL`, archivos y tuberías no son terminal). `terminalStdin` la usa y todas las preguntas y el git interactivo siguen `stdinIsTerminal`, así que `< /dev/null` y `< NUL` se comportan como sin terminal: `mcp :add` no muestra la ayuda de pegado ni pregunta, las confirmaciones toman su camino no interactivo y git recibe `GIT_TERMINAL_PROMPT=0`. El color (`ui.ColorCapable`) no cambia. Docs en/es actualizados con `< /dev/null` y `< NUL`. Aprobado tras la revisión de la pieza; sin comitear ni publicar.
 
 ---
 
@@ -533,7 +582,11 @@ repositorio se usa SSH o HTTPS. El soporte de GitHub CLI queda fuera por ahora.
 **Contexto:** el 2026-12-31 un push desde WSL2 falló porque el remoto del clon era HTTPS
 y el equipo solo tenía una clave SSH.
 
-**Estado:** sin diseñar. Para después de la 2.0.0.
+**2.1.0 (2026-12-31, ADR0007, pieza 5):** en el alcance aprobado. C2: `--transport ssh|https`.
+
+**Hecho (2027-01-01, 2.1.0 pieza 5 / PLN0037), sin comitear ni publicar:** `--transport ssh|https` en `project :join` y `repo :fetch`, sin valor por defecto y sin recordar nada; `--transport http` es el error de valor no válido de siempre. Conversión pura en `internal/urlnorm.ForTransport`: `https://host[:443]/ruta` pasa a `git@host:ruta` y `git@host:ruta`, `ssh://git@host[:22]/ruta` o `ssh://host[:22]/ruta` pasan a `https://host/ruta`, conservando host y ruta como están escritos (incluido `.git`); una URL ya en el transporte pedido se usa tal cual sin aviso (aunque tenga puerto u otro usuario); no se convierten puertos no estándar, otro usuario SSH, hosts IPv6, rutas que empiecen por `~` o por `/` en `git@host:`, rutas con `%`, `?`, `#` o `\`, ni otros esquemas, y el resultado debe normalizar igual que la entrada. Nuevo aviso `W_TRANSPORT_UNCHANGED` (`url`, `transport`), uno por URL distinta que no se pudo convertir, en texto y `--json`, sin cambiar el código de salida. En `project :join` cubre la URL del loom, la del repo de código y la del loom leída del puntero con `--from repo`, y cada repo del manifiesto; en `repo :fetch`, cada repo que se clona; los clones existentes no se tocan ni avisan. La URL convertida solo va a `git clone` (queda en `origin`); `loom.json`, punteros y `state.json` no cambian y no se crean commits; `--missing fetch` de `agent :add` y `project :link` sigue igual. Ayuda y completado en en/es conocen la opción y sus valores. Azure DevOps y hosts con ruta SSH distinta de la HTTPS no están soportados; `pushInsteadOf` es seguro y `url.insteadOf` (y los alias de host SSH) no se recomienda. Docs en/es (`commands.md`, `errors.md`, `troubleshooting.md`, `json.md`), SPEC 0.12.0 (historial, §5, §5.2, §6.1, §6.3, §6.9) y loom actualizados. Pruebas nuevas en `internal/urlnorm/pln0037_test.go` (tabla de conversión e invariante), `internal/grammar/pln0037_test.go`, `internal/complete/pln0037_test.go` y `internal/cli/pln0037_test.go` (join y fetch de extremo a extremo con `GIT_CONFIG_GLOBAL` temporal e `insteadOf` a remotos locales, `--from repo`, URL no convertible en texto y `--json` con un aviso por URL distinta, clon existente intacto, archivos compartidos idénticos byte a byte y sin commits nuevos, `pushInsteadOf`, gramática, ayuda y completado); se actualizó `TestCompletionScenarios` de `internal/complete` para el nuevo modificador. `gofmt -l .` vacío; `go vet ./...`, `GOOS=windows go vet ./...`, `go build ./...` y `go test ./... -count=1` en verde; sin commit ni publicar; `CHANGELOG.md` sin tocar. **Límite conocido:** no se prueba un clon SSH real (comprobación manual de Adolfo); un host con ruta SSH distinta de la HTTPS da una URL que no funciona y falla el clon.
+
+**Revisado y aprobado (2027-01-01)** tras una corrección, sin comitear ni publicar. **Límites:** `--missing fetch` clona la URL como está escrita; Azure DevOps no se admite; si falla el clon del loom no se muestra el aviso de conversión. **Comprobación manual pendiente:** un clon SSH real.
 
 ## P33. `mcp :show` de todos los MCP, con filtros y valores de variables
 
@@ -553,7 +606,11 @@ Cambia la regla de la 2.0.0 de que Trama solo comprueba la presencia de una vari
 nunca lee su valor (`--reveal` lo lee): al diseñar hay que actualizar la SPEC y las reglas
 duras.
 
-**Estado:** sin diseñar. Para después de la 2.0.0.
+**2.1.0 (2026-12-31, ADR0007, pieza 4):** en el alcance aprobado. C1: `--reveal` solo en un terminal real.
+
+**Hecho (2027-01-01, 2.1.0 pieza 4 / PLN0036), sin comitear ni publicar:** `mcp :show [--main | --knowledge <capa>] [--hide | --reveal] [<nombre>]`: el nombre es opcional; `--main`, `--hide` y `--reveal` son booleanos (`--hide` es el comportamiento por defecto) y `--knowledge` lleva valor; `--main` con `--knowledge` y `--hide` con `--reveal` fallan con `E_CLI_FLAG_CONFLICT` con una clave nueva y los nombres de los modificadores como parámetros (un booleano con `=false` no cuenta); ayuda y autocompletado conocen los cuatro. Sin nombre lista todas las capas con MCP (`main` primero y el resto alfabético, encabezado por capa, servidores por nombre, capas sin MCP omitidas; archivos dañados, nombres no válidos, enlaces y carpetas se informan con nombre y motivo sin contenido y sin seguir enlaces); con nombre, las capas que lo tienen dentro del filtro (`E_MCP_UNKNOWN` si ninguna; capa desconocida `E_KNOWLEDGE_UNKNOWN`); sin resultados y sin nombre, mensaje y salida 0 (`cli.mcp.list.empty` sin filtro; clave nueva que nombra la capa con filtro; `--json` con `servers: []`). Sin nombre no hay traducciones; con nombre, las de Claude Code y OpenCode conservan las referencias como `:link`. Variables de `References()` con etiquetas fijas sin traducir `[DEFINED - SET]`, `[DEFINED - UNSET]` y `[UNDEFINED - UNSET]`; en la definición mostrada cada `${NOMBRE}` de esas variables se sustituye en su sitio (en `env`, `headers`, `args`, `url` y cualquier otra cadena) por `NOMBRE <estado>` en una sola pasada, y `${TRAMA_LOOM}` y las referencias no listadas quedan intactas. `--reveal` muestra los valores (o `NOMBRE <estado>` si está vacía o no existe), quita la máscara `***` de definición y traducciones (los motivos de archivo dañado siguen enmascarados), se rechaza con `E_MCP_REVEAL` (salida 2, dos mensajes: con `--json` y con salida que no es un terminal real: tubería, archivo, `/dev/null`, `NUL`) antes de abrir el proyecto, leer archivos o leer variables, escapa Cc/Cf en la línea de la variable (`\n`, `\t`, `\u001b`, `\u202e`; byte no UTF-8 `\xNN`) y como escapes JSON en definición y traducciones (`&`, `<`, `>` tal cual), y nunca guarda ni escribe el valor ni lo muestra en errores o avisos. `ops.MCPOptions.EnvValue` lee el valor solo en `mcp :show` (si es nil y hay `EnvPresent`, `defined` sale de él y el valor es vacío; si no, `os.LookupEnv`); sin `Reveal` el valor no queda en el resultado. `--json` conserva `${NOMBRE}` y `***`, añade `set` a cada variable y `name` a cada servidor (el `name` de arriba queda vacío sin nombre), y omite `claude`/`opencode` sin nombre. Regla dura 11, `workflow.md`, SPEC 0.12.0 (historial, §5, §6.10, §12, §17) y docs en/es actualizados. Pruebas nuevas en `internal/grammar`, `internal/complete`, `internal/ops` y `internal/cli`; se actualizaron por diseño `TestMCPShowVariableStatusLanguage` (etiquetas fijas) y `TestMCPShowRemoveGrammar` (sin nombre se acepta), y se ajustó `TestBooleanModifiersAcceptThreeForms` de 7 a 10 booleanos por los tres nuevos. `gofmt -l .` vacío; `go vet ./...`, `GOOS=windows go vet ./...`, `go build ./...` y `go test ./... -count=1` en verde; sin commit ni publicar. `CHANGELOG.md` sin tocar.
+
+**Revisado y aprobado (2027-01-01)**, sin comitear ni publicar. En Windows PowerShell 5.1 con `TEMP` de ruta corta pasan los paquetes `cli`, `ops`, `grammar`, `complete`, `i18n` y `console` (con `-short`, más las pruebas de `mcp :show` y de secretos sin él). **Comprobación manual pendiente:** `--reveal` en una consola real de Windows (solo se probó un seudoterminal de Linux). **Límites conocidos:** un agente que crea su propio terminal puede usar `--reveal` y lo revelado queda en el historial de la consola; Git Bash (mintty) rechaza `--reveal`; una variable nombrada solo en un override de agente no se lista.
 
 ## P34. Ocultar el valor al definir una variable
 
@@ -566,7 +623,15 @@ escribe en Linux (`read -rsp`) y lo muestra en Windows (`Read-Host`). Aparece ta
 **Qué se pide:** que el comando oculte el valor secreto mientras se escribe, en todas las
 variantes (cada sistema y shell). Confirmado por Adolfo: no se refiere a `mcp :show`.
 
-**Estado:** sin diseñar. Para después de la 2.0.0.
+**2.1.0 (2026-12-31, ADR0007, pieza 3):** en el alcance aprobado.
+
+**Hecho (2027-01-01, 2.1.0 pieza 3 / PLN0035), sin comitear ni publicar:** el comando que `mcp :add` sugiere para cada variable que falta oculta el valor mientras se escribe en Bash, zsh, fish y PowerShell 5.1/7, y la deja definida en la sesión actual y en las nuevas. En Windows siempre es PowerShell sin mirar `SHELL`; en el resto, el nombre base de `SHELL` elige zsh o fish y cualquier otro valor o vacío usa Bash (`MCPOptions.Shell`, que la CLI llena con `os.Getenv("SHELL")`; `MCPAddResult.Shell` para escoger el aviso; `--json` sin campos nuevos, con `set_command` según la shell). Avisos de texto plano para Bash (`~/.bashrc`), zsh (`.zshrc` o `$ZDOTDIR/.zshrc`) y fish (variables universales, `~/.config/fish/fish_variables`); ninguno en Windows. `docs/{en,es}/mcp.md` con las cuatro formas, `cmd.exe` y PowerShell, la máscara de un carácter por lo escrito en PowerShell y fish y la comprobación del valor completo al pegar en la consola de PowerShell. Pruebas nuevas en `internal/ops` y `internal/cli`; se actualizaron dos expectativas existentes del comando de PowerShell (`internal/ops/mcpadd_test.go`, `internal/cli/mcpadd_test.go`) y la prueba de `mcp :add` de la CLI fija `SHELL=/bin/bash`.
+
+**Aprobado (2027-01-01)** tras una corrección, sin comitear ni publicar; las pruebas afectadas pasan en Windows
+PowerShell 5.1 con `TEMP` de ruta corta. **Sin verificar (manual):** zsh, fish y PowerShell 7,
+y escribir o pegar en un prompt oculto real (en algunas consolas un pegado puede introducir un
+solo carácter). **Límites:** `SHELL` es la shell de inicio de sesión; Bash recorta espacios de
+los extremos; el valor se guarda en texto plano; `cmd.exe` no puede ocultar la entrada.
 
 ## P35. Familia desconocida en proyectos: avisar en vez de detener
 
@@ -577,10 +642,73 @@ ajustes de la aplicación. En los proyectos solo avisa, y exige actualizar únic
 algo falla por la incompatibilidad.
 
 **Hoy (2.0.0):** un archivo de proyecto con familia desconocida detiene el comando con
-`E_FORMAT_NEWER`, según ADR0006 y la SPEC, que no se cambian todavía por este punto.
+`E_FORMAT_NEWER` (ADR0006). ADR0007 C4 y la SPEC 0.12.0 describen la regla nueva.
 
-**Estado:** sin diseñar. Para después de la 2.0.0, salvo que Adolfo diga otra cosa (se le
-está preguntando).
+**2.1.0 (2026-12-31, ADR0007, pieza 7):** en el alcance aprobado. C4.
+
+**Hecho (2027-01-01, 2.1.0 pieza 7 / PLN0039), sin comitear ni publicar:** `formaterr` añade `CheckRead` y un registro de avisos (`Note`, `Reset`, `Drain`) que agrupa por familia y deduplica por ruta; un archivo de proyecto legible de familia desconocida se decodifica con las reglas estrictas de siempre y, si la forma es conocida, se usa con un único aviso `W_FORMAT_FAMILY_UNKNOWN` por comando y familia (`files` relativas a la raíz, `family`, `supported`) en texto y `--json`, nunca al completar con TAB ni cuando el error ya es `E_FORMAT_NEWER`. Un archivo ilegible (campo desconocido, tipo erróneo o validación fallida) se detiene con `E_FORMAT_NEWER` (`error.format.family_unknown`), incluido un MCP de familia desconocida que no se trata como dañado (su materialización se conserva). `project :status` y `:doctor` avisan y salen con 0; los comandos de lectura y `project :link` cuando no escribe ese archivo siguen. Todo comando que fuera a escribir o borrar `loom.json`, un `knowledge.json`, un MCP, un puntero, `state.json` o el ledger se detiene con `E_FORMAT_NEWER` antes de cualquier efecto (`store.EnsureWritable` por comando y en `store.WriteJSON` y el pointer de `guard` como última red). `project :migrate` (también `--dry-run`) y `loom :push` siguen rechazando la familia desconocida; `cherenkov-2` y la configuración global no cambian (la config sigue ignorándose con su aviso propio, sin `W_FORMAT_FAMILY_UNKNOWN`). Docs en/es, SPEC 0.12.0 (§4, §5, §5.2, §9, §17.2), arquitectura y `changelog/2027-01.md` actualizados; pruebas nuevas en `formaterr`, `store`, `format`, `ledger`, `mcp`, `migrate`, `guard` y `cli` (matriz de 7 tipos de archivo por 39 comandos en texto y 7 comandos en `--json`, con árbol y remotos sin cambios en los comandos detenidos) y pruebas existentes de familia desconocida ajustadas a avisar y seguir. `gofmt -l .` vacío; `go vet ./...`, `GOOS=windows go vet ./...`, `go build ./...` y `go test ./... -count=1` en verde en Linux; pruebas afectadas en Windows PowerShell 5.1 con `TEMP` corto; sin commit ni publicar.
+
+**Revisado y aprobado (2027-01-01)** tras una corrección, sin comitear ni publicar: `EnsureWritable` solo rechaza familias desconocidas; las comprobaciones previas a importar o a `knowledge :remove` miran solo los archivos de formato de Trama (no los documentos ni skills importados); `knowledge :new` y `:remove` solo avisan por `state.json`, porque no lo escriben; los avisos de `project :join` nombran las rutas finales. **Límites:** `loom :pull`, `skill :update` y `skill :segregate` pueden detenerse aunque al final no hubieran cambiado nada; un comando de lectura avisa de un archivo que no llega a abrir y solo se detiene si tiene que leerlo; `mcp :add` puede crear un MCP nuevo junto a archivos desconocidos; en `project :join --from repo --transport` el aviso puede omitir el puntero. **Sin verificar:** un `loom :push` o `project :migrate` real.
+
+## P36. Retoques de la pieza 1 para la pieza 8
+
+**Origen:** revisión de la 2.1.0 pieza 1 (2026-12-31).
+
+- Los ejemplos de la documentación en inglés usan palabras en español (`Resumen`,
+  `Detalle`).
+- El mensaje de `error.cli.unclosed_quote` es demasiado largo.
+- La documentación en inglés del repo de código dice «denied flag» donde debe decir
+  «negated flag» (revisión de la pieza 2).
+- `mcp :add` y `mcp :remove` muestran un nombre de repositorio vacío ante una capa
+  desconocida; `mcp :show` ya tiene el mensaje correcto (revisión de la pieza 4).
+- Una frase de `docs/es/commands.md` no dice que el recordatorio de `loom :push` solo sale
+  si el formato subió (revisión de la pieza 6).
+
+**Estado:** **Cerrado (2027-01-01, 2.1.0 pieza 8 / PLN0040), sin comitear ni publicar.** Se acortó `error.cli.unclosed_quote` en en y es (las reglas de comillas y `$` siguen en `loom :push --help`), los ejemplos de `docs/en/commands.md` pasan a inglés, «denied flag» pasa a «negated flag» en `docs/en`, la capa desconocida sin repositorio usa la clave `error.knowledge.missing` (renombrada desde `error.mcp.show.knowledge_unknown`) también en `mcp :add` y `mcp :remove`, y la frase de `project :migrate` aclara que el recordatorio de `loom :push` solo sale si sube el formato. Revisión de docs y ayuda contra las piezas 1 a 7; `CHANGELOG.md` `[2.1.0]` y fila de instaladores hechos; pruebas nuevas de `mcp :add`/`:remove` con capa desconocida.
+
+## P37. Límites conocidos de la detección de secretos
+
+**Origen:** revisión de la 2.1.0 pieza 2 (2026-12-31).
+
+**No se detectan, así que tampoco se enmascaran:**
+
+- `PGPASSWORD=x`
+- `--env=API_TOKEN=x`
+- `-HX-Api-Key: x` escrito junto
+- `-k x`
+- un token sin prefijo conocido en la ruta de una URL
+
+**Se marcan sin serlo, así que `:link` omite el servidor:**
+
+- `TOKEN=$MY_TOKEN cmd`
+- `TOKEN=$(cat file) cmd`
+- `--key id`
+- un nombre como `sk-tools`
+
+Además, `knowledge :import` todavía puede escribir una definición que `:link` ahora omite.
+
+**Estado:** abierto, para después de la 2.1.0.
+
+## P38. `TestPointerRemoteCurrentBlocksMigrate` falla en Windows
+
+**Origen:** revisión de la 2.1.0 pieza 5 (2027-01-01).
+
+**Qué pasa:** la prueba (`internal/cli/cherenkov_test.go`) viene de la 2.0.0 y falla en
+Windows también sin la pieza 5. El CI no lo ve porque su trabajo de Windows omite las
+pruebas largas. La causa no se conoce todavía.
+
+**Hecho (2027-01-01, 2.1.0 pieza 6 / PLN0038), sin comitear ni publicar:** `TestPointerRemoteCurrentBlocksMigrate` pasa `filepath.FromSlash(parsed.Path)` como carpeta, que en Windows queda `\C:\...` y no existe (`git rev-parse main: E_GIT_FAILED`). Se sustituyen las dos llamadas por `git ls-remote <repoURL> refs/heads/main`, que comprueba lo mismo y pasa en Windows PowerShell 5.1; Trama no tenía el fallo.
+
+## P39. Documentación de usuario con identificadores internos y reglas repetidas
+
+**Origen:** revisión de la 2.1.0 pieza 8 (2027-01-01).
+
+**Qué queda:** la documentación de usuario aún nombra identificadores internos e ids
+de plan (`HasLiteralSecret`, `Parse`, `os.Lstat`, `References()`, `P21`, `P26`), y
+`docs/{en,es}/errors.md` repite las reglas completas de comillas bajo
+`E_CLI_UNCLOSED_QUOTE`. Ambas cosas son correctas; solo falta limpiarlas.
+
+**Estado:** abierto, para después de la 2.1.0.
 
 ---
 
@@ -593,12 +721,12 @@ está preguntando).
 | `README.md` de `adapters/` en el prompt, `E_AGENT_ACTIVE` sin remedio, listas `null` en `--json` | 1.6.2 |
 | Guía para adoptar proyectos existentes | 1.6.2, `docs/{en,es}/adopting-existing-projects.md` |
 | Importar MCP y permisos legacy; aviso de `skills: ["*"]` | 1.7.0, ADR0005 |
-| P02: `mcp :add`, `mcp :show` y `mcp :remove` | 2.0.0 pieza 5, PLN0029 y ADR0006 (sin publicar) |
-| P07: un MCP dañado bloquea `project :link` | 2.0.0 pieza 1, PLN0025 y ADR0006 (sin publicar) |
-| P17: un MCP con un tipo erróneo se publica sin revisar secretos | 2.0.0 pieza 4, PLN0028 (sin publicar) |
-| P23: aviso de `${` en `args` al migrar un MCP | 2.0.0 pieza 4, PLN0028 (sin publicar) |
-| P26: `mcp :add` pierde ` orden` en `sh -c "API_KEY=… orden"` | 2.0.0 pieza 6, PLN0030 (sin publicar) |
-| P05: instaladores con versión elegible (y pendiente E: PATH en Linux) | 2.0.0 pieza 7, PLN0031 (sin publicar) |
-| P12: `[1.5.2]` sin fecha y clave i18n `warn.mcp.repo_referenced` sin uso | 2.0.0 pieza 8, PLN0032 (sin publicar) |
+| P02: `mcp :add`, `mcp :show` y `mcp :remove` | 2.0.0 pieza 5, PLN0029 y ADR0006 |
+| P07: un MCP dañado bloquea `project :link` | 2.0.0 pieza 1, PLN0025 y ADR0006 |
+| P17: un MCP con un tipo erróneo se publica sin revisar secretos | 2.0.0 pieza 4, PLN0028 |
+| P23: aviso de `${` en `args` al migrar un MCP | 2.0.0 pieza 4, PLN0028 |
+| P26: `mcp :add` pierde ` orden` en `sh -c "API_KEY=… orden"` | 2.0.0 pieza 6, PLN0030 |
+| P05: instaladores con versión elegible (y pendiente E: PATH en Linux) | 2.0.0 pieza 7, PLN0031 |
+| P12: `[1.5.2]` sin fecha y clave i18n `warn.mcp.repo_referenced` sin uso | 2.0.0 pieza 8, PLN0032 |
 | P19: configuración global con familia desconocida | Decidido el 2026-12-31: se ignora con aviso (comportamiento de la 2.0.0); ADR0006 corregido |
 | P31: tabla de releases frente a GitHub | 2.0.0 pieza 8, PLN0032: 15 releases publicadas iguales a la tabla, sin 1.3.0, 1.5.2 del 2026-12-18 |

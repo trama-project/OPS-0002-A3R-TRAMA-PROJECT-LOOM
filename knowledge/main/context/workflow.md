@@ -29,7 +29,7 @@ Las revisiones automáticas se programan 2–3 minutos antes de lo que se estime
 - Nada en el binario puede habilitar `file://`.
 - En repos de usuario Trama solo escribe a través de `guard`: pointer, commit acotado a ese archivo, push lock, nunca `--force`.
 - Nunca borrar lo que Trama no creó; nunca borrar recursivamente el destino de un enlace.
-- Trama nunca ejecuta skills, herramientas ni comandos MCP, ni lee o guarda credenciales. Única excepción: `W_MCP_VAR_CHARS` examina el valor de una variable en memoria y nunca lo imprime, guarda ni muestra su longitud.
+- Trama nunca ejecuta skills, herramientas ni comandos MCP. De una variable de entorno comprueba la presencia; solo `mcp :show` mira además si está vacía y, con `--reveal` en un terminal real, muestra su valor (sin guardarlo ni escribirlo; lo revelado queda en el historial de la consola y un agente que crea su propio terminal puede revelarlo). Única excepción de lectura de credenciales: `W_MCP_VAR_CHARS` examina el valor de una variable en memoria y nunca lo imprime, guarda ni muestra su longitud.
 - `loom :push` rechaza secretos literales; las definiciones MCP solo usan referencias `${VAR}`.
 - No pegar credenciales en chats con agentes; si ocurrió, rotarlas.
 

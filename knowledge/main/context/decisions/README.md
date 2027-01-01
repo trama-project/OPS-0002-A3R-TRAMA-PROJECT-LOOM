@@ -31,3 +31,5 @@ pertenecen a una capa de conocimiento: viven siempre aquí.
 | [ADR0004](ADR0004-autocompletado-y-ayuda-de-la-cli.md) [V3] | Enmienda V3: precisiones de la revisión R1 de PLN0021 | Aceptada | 2026-12-18 |
 | [ADR0005](ADR0005-importar-adaptadores-legacy-y-segregar-skills.md) | Importar adaptadores legacy a la capa y segregar skills | Aceptado | 2026-12-18 |
 | [ADR0006](ADR0006-familias-de-formato-migracion-instaladores-y-mcp-add.md) | Trama 2.0.0: familias de formato, cadena de migración, instaladores y `mcp :add` | Aceptado | 2026-12-31 |
+| [ADR0006](ADR0006-familias-de-formato-migracion-instaladores-y-mcp-add.md) [V1] | Enmienda V1: desde la 2.1.0, una familia desconocida en un proyecto solo avisa al leer | Aceptada | 2026-12-31 |
+| [ADR0007](ADR0007-trama-2-1-0-consola-secretos-y-familias-desconocidas.md) | Trama 2.1.0: consola, secretos, `mcp :show` y familias desconocidas | Aceptado | 2026-12-31 |

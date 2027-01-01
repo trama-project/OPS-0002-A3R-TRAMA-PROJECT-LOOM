@@ -20,7 +20,7 @@
 | Variable de idioma | `TRAMA_LANG` |
 | Shells en WSL2 | bash; no hay `zsh`, `fish` ni `shellcheck` (las pruebas que los necesitan se omiten) |
 | Pruebas de Windows | PowerShell 5.1 desde `%TEMP%` en el host Windows |
-| Especificación | `../../loom/documents/spec/SPEC.md` (0.11.0, aprobada el 2026-12-31; tag `v2.0.0` publicado, release sin confirmar) |
+| Especificación | `../../loom/documents/spec/SPEC.md` (0.12.0, aprobada el 2027-01-01; 2.0.0 publicada, 2.1.0 terminada sin publicar) |
 | Logo | `../../loom/documents/brand/` (copia de los SVG en `docs/assets/` del repo) |
 
 Las rutas y los comandos de este archivo son de **bash** en WSL2 salvo que digan
